@@ -1,0 +1,6 @@
+{
+  "name": "Invoice Pro",
+  "description": "A elegant and high-performance financial management and invoicing platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

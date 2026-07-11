@@ -1,0 +1,914 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 0.75rem;
+  --spacing-lg: 1rem;
+  --spacing-xl: 1.35rem;
+  --spacing-2xl: 1.75rem;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.35rem;
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.55rem;
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.15rem;
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.65rem;
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-on-surface: var(--on-surface);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-error: var(--error);
+}
+
+@layer base {
+  :root,
+  body.theme-frosted-light {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --secondary: #64748b;
+    --on-surface: #0f172a;
+    --outline: #cbd5e1;
+    --outline-variant: #e2e8f0;
+    --surface: #ffffff;
+    --surface-container: #f8fafc;
+    --surface-container-low: #f1f5f9;
+    --surface-container-lowest: #ffffff;
+    --surface-container-high: #e2e8f0;
+    --surface-container-highest: #cbd5e1;
+    --primary-container: #2563eb;
+    --on-primary-container: #ffffff;
+    --secondary-container: #eef2f7;
+    --on-secondary-container: #334155;
+    --tertiary-container: #dcfce7;
+    --on-tertiary-container: #166534;
+    --error-container: #fee2e2;
+    --on-error-container: #991b1b;
+    --error: #dc2626;
+  }
+
+  body.theme-frosted-dark {
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --secondary: #94a3b8;
+    --on-surface: #e5e7eb;
+    --outline: #334155;
+    --outline-variant: #1f2937;
+    --surface: #111827;
+    --surface-container: #0f172a;
+    --surface-container-low: #111827;
+    --surface-container-lowest: #0b1120;
+    --surface-container-high: #1f2937;
+    --surface-container-highest: #334155;
+    --primary-container: #2563eb;
+    --on-primary-container: #ffffff;
+    --secondary-container: #1f2937;
+    --on-secondary-container: #cbd5e1;
+    --tertiary-container: rgba(22, 101, 52, 0.35);
+    --on-tertiary-container: #86efac;
+    --error-container: rgba(153, 27, 27, 0.35);
+    --on-error-container: #fecaca;
+    --error: #f87171;
+  }
+
+  html {
+    background: var(--surface-container-low);
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--surface-container-low) 92%, var(--surface) 8%) 0%, var(--surface-container-low) 240px),
+      var(--surface-container-low);
+    color: var(--on-surface);
+    font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: 0;
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    font: inherit;
+  }
+
+  button,
+  a,
+  [role="button"],
+  select,
+  label:has(input[type="file"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  input,
+  select,
+  textarea {
+    background: var(--surface) !important;
+    border-color: var(--outline-variant) !important;
+    color: var(--on-surface) !important;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent) !important;
+  }
+
+  select option {
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+
+  aside {
+    background: var(--surface) !important;
+    border-color: var(--outline-variant) !important;
+  }
+
+  header {
+    background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+    border-color: var(--outline-variant) !important;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  }
+
+  table {
+    border-collapse: collapse;
+    min-width: 760px;
+  }
+
+  th {
+    background: var(--surface-container-low) !important;
+    color: var(--secondary) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+  }
+
+  .invoice-print-card .document-items-header,
+  .invoice-print-card .document-items-header th {
+    background: #2563eb !important;
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+
+  #invoice-print-area .text-outline {
+    color: #000000 !important;
+  }
+
+  #invoice-print-area .invoice-reference,
+  #invoice-print-area .invoice-totals-card .text-secondary,
+  #invoice-print-area .invoice-currency-code {
+    color: #000000 !important;
+  }
+
+  #invoice-print-area .invoice-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.55rem;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  #invoice-print-area .invoice-status-badge--paid {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #166534;
+  }
+
+  #invoice-print-area .invoice-status-badge--pending {
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  #invoice-print-area .invoice-status-badge--overdue {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    background: var(--surface) !important;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-container) !important;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+@layer utilities {
+  .bg-white,
+  .bg-surface,
+  .bg-surface-container-lowest {
+    background-color: var(--surface) !important;
+  }
+
+  .bg-surface-container,
+  .bg-surface-container-low {
+    background-color: var(--surface-container) !important;
+  }
+
+  .bg-surface-container-high,
+  .bg-surface-container-highest {
+    background-color: var(--surface-container-high) !important;
+  }
+
+  .rounded-xl,
+  .rounded-2xl,
+  .rounded-3xl {
+    border-radius: 0.5rem !important;
+  }
+
+  .rounded-lg {
+    border-radius: 0.375rem !important;
+  }
+
+  main .bg-surface-container,
+  main .bg-surface-container-low,
+  main .bg-surface-container-high {
+    border-color: var(--outline-variant) !important;
+  }
+
+  .shadow-xs,
+  .shadow-sm,
+  .shadow-md {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 14px 34px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .shadow-inner {
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .border,
+  .border-r,
+  .border-l,
+  .border-t,
+  .border-b {
+    border-color: var(--outline-variant) !important;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.18s ease-out forwards;
+  }
+
+  .animate-slide-up,
+  .animate-slide-in {
+    animation: fadeIn 0.18s ease-out forwards;
+  }
+
+  .animate-bounce {
+    animation: fadeIn 0.18s ease-out forwards !important;
+  }
+
+  main > div > header,
+  main > div > div:first-child {
+    margin-bottom: 1rem;
+  }
+
+  main table {
+    background: var(--surface);
+  }
+
+  main thead {
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  main tbody tr + tr {
+    border-top: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
+  }
+
+  main h3,
+  main h4 {
+    color: var(--on-surface);
+  }
+
+  main p {
+    color: color-mix(in srgb, var(--secondary) 82%, var(--on-surface) 18%);
+    word-break: normal;
+    overflow-wrap: normal;
+    text-wrap: pretty;
+  }
+
+  main .border-dashed {
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--surface-container) 72%, transparent), var(--surface)) !important;
+  }
+
+  main [class*="shadow"] [class*="shadow"],
+  main section [class*="bg-surface"],
+  main .bg-white [class*="bg-surface"],
+  main .bg-surface-container-lowest [class*="bg-surface"] {
+    box-shadow: none !important;
+  }
+
+  main section [class*="bg-surface"],
+  main .bg-white [class*="bg-surface"],
+  main .bg-surface-container-lowest [class*="bg-surface"] {
+    outline: none !important;
+  }
+
+  main section [class*="bg-surface"],
+  main .bg-white [class*="bg-surface-container-low"],
+  main .bg-surface-container-lowest [class*="bg-surface-container-low"] {
+    background-color: color-mix(in srgb, var(--surface-container) 76%, var(--surface) 24%) !important;
+  }
+
+  main .bg-white > .bg-surface-container-low,
+  main .bg-surface-container-lowest > .bg-surface-container-low {
+    border-color: color-mix(in srgb, var(--outline-variant) 76%, transparent) !important;
+  }
+
+  body.theme-frosted-dark main .shadow-sm,
+  body.theme-frosted-dark main .shadow-md,
+  body.theme-frosted-dark main .shadow-lg,
+  body.theme-frosted-dark main .shadow-xl,
+  body.theme-frosted-dark main .shadow-2xl {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.03),
+      0 12px 30px rgba(0, 0, 0, 0.22) !important;
+  }
+
+  .tabular-nums,
+  .font-mono {
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    word-break: normal;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+
+  main,
+  main .grid > * {
+    min-width: 0;
+  }
+
+  main > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  main > div > * {
+    min-width: 0;
+  }
+
+  main .grid {
+    row-gap: 1rem;
+  }
+
+  main .bg-white,
+  main .bg-surface,
+  main .bg-surface-container-lowest,
+  main .bg-surface-container-low {
+    min-height: 0;
+  }
+
+  main table th,
+  main table td {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+
+  [class*="hover:translate"]:hover,
+  [class*="hover:scale"]:hover,
+  [class*="group-hover:scale"]:hover,
+  [class*="active:scale"]:active {
+    transform: none !important;
+  }
+
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    backdrop-filter: blur(12px) !important;
+  }
+
+  .tracking-wider,
+  .tracking-widest,
+  .tracking-tight {
+    letter-spacing: 0 !important;
+  }
+
+  .confirm-modal-panel {
+    flex: 0 0 auto;
+    width: min(28rem, calc(100vw - 1.5rem)) !important;
+    max-height: calc(100vh - 1.5rem);
+  }
+
+  .confirm-modal-message {
+    max-height: min(16rem, calc(100vh - 15rem));
+  }
+
+  .product-form-panel {
+    flex: 0 0 auto;
+    width: min(32rem, calc(100vw - 1.5rem)) !important;
+    max-height: calc(100vh - 1.5rem);
+  }
+
+  .product-form-body {
+    max-height: calc(100vh - 8rem);
+  }
+
+  .email-modal-panel {
+    flex: 0 0 auto;
+    width: min(42rem, calc(100vw - 1.5rem)) !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100vh - 1.5rem);
+    min-width: min(24rem, calc(100vw - 1.5rem));
+  }
+
+  .product-table {
+    min-width: 62rem;
+  }
+
+  .product-service-cell {
+    width: 24rem;
+    min-width: 24rem;
+  }
+
+  .product-description {
+    display: -webkit-box;
+    margin-top: 0.125rem;
+    max-width: 20rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .data-table-card {
+    min-height: min(34rem, calc(100vh - 18rem));
+  }
+
+  .empty-state-copy {
+    display: block;
+    width: min(28rem, 100%) !important;
+    max-width: 28rem !important;
+    min-width: min(18rem, 100%);
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.45;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .page-empty-state {
+    width: 100%;
+    max-width: 42rem;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+  }
+
+  .page-empty-state > div:not(.relative) {
+    width: 100%;
+  }
+
+  .page-empty-state p {
+    display: block;
+    width: min(32rem, 100%) !important;
+    max-width: 32rem !important;
+    min-width: min(18rem, 100%);
+    margin-left: auto !important;
+    margin-right: auto !important;
+    line-height: 1.55;
+    word-break: normal;
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+
+  .page-empty-state h3 {
+    width: 100%;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .invoice-print-card {
+    width: min(210mm, calc(100vw - 2rem));
+    max-width: 210mm !important;
+    min-height: 297mm;
+    aspect-ratio: 210 / 297;
+    align-self: center;
+    box-sizing: border-box;
+    padding: 2rem !important;
+  }
+
+  .invoice-print-card > :not(:last-child) {
+    margin-bottom: 0.85rem !important;
+    margin-block-end: 0.85rem !important;
+  }
+
+  .invoice-print-card .invoice-payment-footer {
+    margin-top: 0.75rem !important;
+    margin-block-start: 0.75rem !important;
+    padding-top: 0.5rem !important;
+  }
+
+  .invoice-print-card table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .invoice-print-card th,
+  .invoice-print-card td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: top;
+  }
+
+  .invoice-print-card th:nth-child(1),
+  .invoice-print-card td:nth-child(1) {
+    width: 52%;
+  }
+
+  .invoice-print-card th:nth-child(2),
+  .invoice-print-card td:nth-child(2) {
+    width: 10%;
+  }
+
+  .invoice-print-card th:nth-child(3),
+  .invoice-print-card td:nth-child(3) {
+    width: 18%;
+  }
+
+  .invoice-print-card th:nth-child(4),
+  .invoice-print-card td:nth-child(4) {
+    width: 20%;
+  }
+
+  .invoice-print-card th:nth-child(n + 2),
+  .invoice-print-card td:nth-child(n + 2) {
+    white-space: nowrap;
+  }
+
+  .invoice-print-card td:nth-child(1) span,
+  .invoice-print-card td:nth-child(1) p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .invoice-print-card .payment-qr-image {
+    width: auto !important;
+    height: auto !important;
+    max-width: 70mm !important;
+    max-height: 70mm !important;
+  }
+
+  .invoice-print-card--compact {
+    padding: 1.5rem !important;
+  }
+
+  .invoice-print-card--compact > :not(:last-child) {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .invoice-print-card--compact th {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+
+  .invoice-print-card--compact td {
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+  }
+
+  .invoice-print-card--compact .payment-qr-image {
+    max-width: 52mm !important;
+    max-height: 52mm !important;
+  }
+
+  .logo-preview-surface {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--outline-variant) 45%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--outline-variant) 45%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--outline-variant) 45%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--outline-variant) 45%, transparent) 75%);
+    background-position: 0 0, 0 0.5rem, 0.5rem -0.5rem, -0.5rem 0;
+    background-size: 1rem 1rem;
+  }
+
+  .catalog-search-field {
+    flex: 0 0 min(18rem, 100%) !important;
+    min-width: min(18rem, 100%) !important;
+    max-width: 100%;
+  }
+
+  .invoice-search-field {
+    flex: 0 0 min(28rem, 100%) !important;
+    min-width: min(22rem, 100%) !important;
+    max-width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .invoice-search-field,
+    .catalog-search-field {
+      flex-basis: 100% !important;
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  aside,
+  header,
+  nav,
+  footer,
+  select,
+  button,
+  .print\:hidden,
+  [class*="print:hidden"] {
+    display: none !important;
+  }
+
+  .min-h-screen,
+  div.min-h-screen,
+  div.flex-1,
+  main,
+  div.space-y-lg {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  #invoice-print-area,
+  .invoice-print-card {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --secondary: #64748b;
+    --on-surface: #0f172a;
+    --outline: #cbd5e1;
+    --outline-variant: #e2e8f0;
+    --surface: #ffffff;
+    --surface-container: #f8fafc;
+    --surface-container-low: #f1f5f9;
+    --surface-container-lowest: #ffffff;
+    --surface-container-high: #e2e8f0;
+    --surface-container-highest: #cbd5e1;
+    --primary-container: #2563eb;
+    --on-primary-container: #ffffff;
+    --secondary-container: #eef2f7;
+    --on-secondary-container: #334155;
+    --tertiary-container: #dcfce7;
+    --on-tertiary-container: #166534;
+    --error-container: #fee2e2;
+    --on-error-container: #991b1b;
+    --error: #dc2626;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: var(--on-surface) !important;
+  }
+
+  #invoice-print-area *,
+  .invoice-print-card * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #invoice-print-area h1 {
+    color: #1e3a8a !important;
+    font-size: 24pt !important;
+    font-weight: 800 !important;
+  }
+
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    margin: 5mm 0 !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+  }
+
+  th {
+    border-bottom: 2px solid #374151 !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+    padding: 8px 12px !important;
+    font-size: 9pt !important;
+  }
+
+  td {
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 10px 12px !important;
+    font-size: 10pt !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  .invoice-print-card th:nth-child(1),
+  .invoice-print-card td:nth-child(1) {
+    width: 52% !important;
+  }
+
+  .invoice-print-card th:nth-child(2),
+  .invoice-print-card td:nth-child(2) {
+    width: 10% !important;
+  }
+
+  .invoice-print-card th:nth-child(3),
+  .invoice-print-card td:nth-child(3) {
+    width: 18% !important;
+  }
+
+  .invoice-print-card th:nth-child(4),
+  .invoice-print-card td:nth-child(4) {
+    width: 20% !important;
+  }
+
+  .invoice-print-card th:nth-child(n + 2),
+  .invoice-print-card td:nth-child(n + 2) {
+    white-space: nowrap !important;
+  }
+
+  #invoice-print-area .grid {
+    display: grid !important;
+    grid-template-columns: 1.2fr 0.8fr !important;
+    gap: 10mm !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+body.pdf-export-active,
+body.pdf-export-active #invoice-print-area,
+body.pdf-export-active #quotation-print-area,
+body.pdf-export-active .invoice-print-card {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --secondary: #64748b;
+  --on-surface: #0f172a;
+  --outline: #cbd5e1;
+  --outline-variant: #e2e8f0;
+  --surface: #ffffff;
+  --surface-container: #f8fafc;
+  --surface-container-low: #f1f5f9;
+  --surface-container-lowest: #ffffff;
+  --surface-container-high: #e2e8f0;
+  --surface-container-highest: #cbd5e1;
+  --primary-container: #2563eb;
+  --on-primary-container: #ffffff;
+  --secondary-container: #eef2f7;
+  --on-secondary-container: #334155;
+  --tertiary-container: #dcfce7;
+  --on-tertiary-container: #166534;
+  --error-container: #fee2e2;
+  --on-error-container: #991b1b;
+  --error: #dc2626;
+  background: #ffffff !important;
+  color: var(--on-surface) !important;
+  box-shadow: none !important;
+  border: none !important;
+  backdrop-filter: none !important;
+}
+
+body.pdf-export-active #invoice-print-area,
+body.pdf-export-active #quotation-print-area,
+body.pdf-export-active .invoice-print-card {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+body.pdf-export-active #invoice-print-area *,
+body.pdf-export-active #quotation-print-area *,
+body.pdf-export-active .invoice-print-card * {
+  box-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body.pdf-export-active #invoice-print-area img[alt="Payment QR code"],
+body.pdf-export-active #quotation-print-area img[alt="Payment QR code"] {
+  width: auto !important;
+  height: auto !important;
+  max-width: 70mm !important;
+  max-height: 70mm !important;
+  object-fit: contain !important;
+}
+
+body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
+  max-width: 52mm !important;
+  max-height: 52mm !important;
+}
