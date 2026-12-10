@@ -1231,3 +1231,7 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
 @media screen and (max-width: 767px) {
   body:not(.pdf-export-active) .invoice-print-card > .quotation-document-header > div:last-child { grid-column: auto; }
 }
+
+@media screen and (max-width: 767px) {
+  body:not(.pdf-export-active) .invoice-print-card h1.quotation-document-title { font-size: 20px; }
+}
