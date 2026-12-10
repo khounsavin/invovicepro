@@ -30,7 +30,7 @@ export default function CloudSecuritySettings({ onMfaChange }: { onMfaChange?: (
     for (const factor of existing.all.filter(factor => factor.status === 'unverified')) {
       const { error } = await supabase!.auth.mfa.unenroll({ factorId: factor.id }); if (error) throw error;
     }
-    const { data, error } = await supabase!.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Invoice Pro ${Date.now()}` });
+    const { data, error } = await supabase!.auth.mfa.enroll({ factorType: 'totp', issuer: 'CAD SOLUTION', friendlyName: `CAD SOLUTION ${Date.now()}` });
     if (error) throw error;
     setPending({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }); setCode('');
   });

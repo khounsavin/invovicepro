@@ -37,7 +37,7 @@ const generateCode = async (secret: string, counter: number) => {
 };
 
 export const createTotpSecret = () => encodeBase32(crypto.getRandomValues(new Uint8Array(20)));
-export const getTotpUri = (secret: string) => `otpauth://totp/${encodeURIComponent('Invoice Pro:Administrator')}?secret=${secret}&issuer=${encodeURIComponent('Invoice Pro')}&algorithm=SHA1&digits=6&period=30`;
+export const getTotpUri = (secret: string) => `otpauth://totp/${encodeURIComponent('CAD SOLUTION:Administrator')}?secret=${secret}&issuer=${encodeURIComponent('CAD SOLUTION')}&algorithm=SHA1&digits=6&period=30`;
 export const isTotpEnabled = () => Boolean(localStorage.getItem(TOTP_SECRET_KEY));
 
 export const verifyTotpCode = async (code: string, secret = localStorage.getItem(TOTP_SECRET_KEY) || '') => {
