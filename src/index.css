@@ -1165,8 +1165,8 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
   .quotations-view .quotation-table { display: block; min-width: 0; }
   .quotation-table thead { display: none; }
   .quotation-table tbody { display: block; }
-  .quotation-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 16px; position: relative; }
-  .page-view .quotation-table tbody td { display: block; padding: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+  .quotation-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px; position: relative; }
+  .page-view.quotations-view .quotation-table tbody td { display: block; padding: 0 !important; min-width: 0; overflow-wrap: anywhere; }
   .quotation-table td:first-child { padding-right: 40px !important; grid-column: 1 / -1; }
   .quotation-table td:nth-child(2) { grid-column: 1 / -1; }
   .quotation-table td:nth-child(2) .rounded-full { flex-shrink: 0; }
