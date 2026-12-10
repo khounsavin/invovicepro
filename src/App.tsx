@@ -49,9 +49,13 @@ import { changeAdminPassword, hasAdminCredentials, hasAuthenticatedSession, logo
 
 
 
-export default function App() {
-  const [authenticated, setAuthenticated] = useState(hasAuthenticatedSession());
-  const needsSetup = !hasAdminCredentials();
+export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean; onCloudSignOut?: () => void }) {
+  const [authenticated, setAuthenticated] = useState(cloud || hasAuthenticatedSession());
+  const needsSetup = !cloud && !hasAdminCredentials();
+  const handleSignOut = () => {
+    if (cloud) { onCloudSignOut?.(); return; }
+    logout(); setAuthenticated(false);
+  };
   const [route, setRoute] = useState(() => readRoute(window.location.pathname));
   const currentView = route.view;
   const navigate = (path: string) => {
@@ -469,7 +473,7 @@ export default function App() {
             <span className="block font-bold text-xs text-on-surface truncate">{adminDisplayName}</span>
             <span className="block text-[10px] text-secondary truncate">{settings.adminRole || 'Workspace Admin'}</span>
           </div>
-          <button onClick={() => { logout(); setAuthenticated(false); }} title="Sign out" className="p-2 rounded-lg text-secondary hover:text-error hover:bg-error/10"><LogOut className="w-4 h-4" /></button>
+          <button onClick={handleSignOut} title="Sign out" className="p-2 rounded-lg text-secondary hover:text-error hover:bg-error/10"><LogOut className="w-4 h-4" /></button>
         </div>
       </aside>
 
@@ -504,7 +508,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4">
-            <button onClick={() => { logout(); setAuthenticated(false); }} title="Sign out" className="lg:hidden p-2 rounded-lg border border-outline-variant text-secondary hover:text-error hover:bg-error/10">
+            <button onClick={handleSignOut} title="Sign out" className="lg:hidden p-2 rounded-lg border border-outline-variant text-secondary hover:text-error hover:bg-error/10">
               <LogOut className="w-4 h-4" />
             </button>
             {/* Quick Theme Select Dropdown */}

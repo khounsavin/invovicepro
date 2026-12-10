@@ -1,3 +1,7 @@
+import CloudSecuritySettings from '../cloud/CloudSecuritySettings';
+import { cloudConfigured } from '../cloud/client';
+import { loadLegacyArchive, saveLegacyArchive, loadCategories, saveCategories } from '../initialData';
+import PasswordRecoverySettings from './PasswordRecoverySettings';
 import React, { useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
@@ -239,7 +243,8 @@ export default function SettingsView({
       timestamp: new Date().toISOString(),
       invoices,
       quotations,
-      legacyArchive: JSON.parse(localStorage.getItem("invoice_pro_legacy_archive") || "null"),
+      legacyArchive: loadLegacyArchive(),
+      categories: loadCategories(),
       clients,
       products,
       settings: {
@@ -323,7 +328,8 @@ export default function SettingsView({
     const data = pendingImportData;
 
     if (Array.isArray(data.quotations)) onSaveQuotations(data.quotations);
-    if (data.legacyArchive) localStorage.setItem("invoice_pro_legacy_archive", JSON.stringify(data.legacyArchive));
+    if (data.legacyArchive !== undefined) saveLegacyArchive(data.legacyArchive);
+    if (Array.isArray(data.categories)) saveCategories(data.categories);
     if (Array.isArray(data.invoices)) {
       onSaveInvoices(data.invoices);
     }
@@ -551,7 +557,7 @@ export default function SettingsView({
   };
 
   const handleSaveAll = () => {
-    updateAdminUsername(adminUsername || 'admin');
+    if (!cloudConfigured) updateAdminUsername(adminUsername || 'admin');
     onSaveSettings({
       companyName,
       timezone,
@@ -1139,6 +1145,7 @@ export default function SettingsView({
             title="Security"
             description="Manage administrator authentication and account hardening."
           >
+            {cloudConfigured ? <CloudSecuritySettings onMfaChange={setTwoFactorEnabled} /> : <>
             <div className="space-y-lg">
               <div className="p-md rounded-lg bg-surface-container-low border border-outline-variant/70">
                 <div className="flex items-center gap-2 mb-md"><Building2 className="w-4 h-4 text-primary" /><h4 className="font-sans font-bold text-on-surface text-sm">Administrator Profile</h4></div>
@@ -1244,6 +1251,8 @@ export default function SettingsView({
                 </button>
               </form>
             </div>
+            <PasswordRecoverySettings />
+            </>}
           </SettingCard>
 
           <SettingCard

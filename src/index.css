@@ -1058,7 +1058,7 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
   .auth-card > div:first-child { padding-bottom: 10px; }
   .auth-card > div:nth-child(2) { border: 0; padding: 14px; background: var(--surface-container); border-radius: 10px; }
   .auth-card input { border-radius: 10px; min-height: 46px; font-size: 13px; }
-  .auth-card > button { min-height: 46px; border-radius: 10px; color: white; }
+  .auth-card > button[type="submit"], .auth-card > button.bg-primary { min-height: 46px; border-radius: 10px; color: white; }
   body.theme-frosted-dark .auth-screen { background: #10203a !important; }
   body.theme-frosted-dark .auth-card { border-color: var(--outline-variant); }
   @media (max-width: 1200px) {
@@ -1142,3 +1142,6 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
 .invoice-print-card .document-after-items {
   padding-top: 1.75rem !important;
 }
+
+.cloud-sync-notice { width: min(26rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
+@media print { .cloud-sync-notice { display: none !important; } }

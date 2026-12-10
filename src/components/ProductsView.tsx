@@ -1,3 +1,4 @@
+import { loadCategories, saveCategories } from '../initialData';
 import React, { useState } from 'react';
 import { 
   Search, 
@@ -21,7 +22,6 @@ import {
 import { Product, ProductStatus, WorkspaceSettings } from '../types';
 import { formatCurrency, getCurrencyCode } from '../utils/currency';
 
-const PRODUCT_CATEGORY_STORAGE_KEY = 'invoice-pro-product-categories';
 
 const normalizeCategoryName = (name: string) => name.trim().replace(/\s+/g, ' ');
 
@@ -46,12 +46,7 @@ export default function ProductsView({
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [categoryOptions, setCategoryOptions] = useState<string[]>(() => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(PRODUCT_CATEGORY_STORAGE_KEY);
-    }
-    return [];
-  });
+  const [categoryOptions, setCategoryOptions] = useState<string[]>(loadCategories);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [categoryDraft, setCategoryDraft] = useState('');
@@ -81,7 +76,7 @@ export default function ProductsView({
   }, [products, categoryOptions]);
 
   React.useEffect(() => {
-    window.localStorage.setItem(PRODUCT_CATEGORY_STORAGE_KEY, JSON.stringify(categoryOptions));
+    saveCategories(categoryOptions);
   }, [categoryOptions]);
 
   const getIconIdForCategory = (category: string) => {

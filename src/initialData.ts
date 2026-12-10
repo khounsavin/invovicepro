@@ -1,3 +1,4 @@
+import { cloudConfigured, readCloudField, writeCloudField } from './cloud/storage';
 import { Invoice, Client, Product, Quotation, WorkspaceSettings } from './types';
 import { getCurrencyLocale, normalizeCurrencyValue } from './utils/currency';
 
@@ -53,6 +54,10 @@ const loadCollection = <T extends { id: string }>(
   key: string,
   fallback: T[]
 ): T[] => {
+  if (cloudConfigured) {
+    const name = key.replace('invoice_pro_', '') as 'invoices' | 'quotations' | 'clients' | 'products';
+    return readCloudField(name) as unknown as T[];
+  }
   if (recoveredData) {
     const importKey = `invoice_pro_import_${recoveredData.source}_${key}`;
     if (!localStorage.getItem(importKey)) {
@@ -87,6 +92,7 @@ export function loadInvoices(): Invoice[] {
 }
 
 export function saveInvoices(invoices: Invoice[]) {
+  if (cloudConfigured) { writeCloudField('invoices', invoices); return; }
   localStorage.setItem('invoice_pro_invoices', JSON.stringify(invoices));
 }
 
@@ -95,6 +101,7 @@ export function loadQuotations(): Quotation[] {
 }
 
 export function saveQuotations(quotations: Quotation[]) {
+  if (cloudConfigured) { writeCloudField('quotations', quotations); return; }
   localStorage.setItem('invoice_pro_quotations', JSON.stringify(quotations));
 }
 
@@ -103,6 +110,7 @@ export function loadClients(): Client[] {
 }
 
 export function saveClients(clients: Client[]) {
+  if (cloudConfigured) { writeCloudField('clients', clients); return; }
   localStorage.setItem('invoice_pro_clients', JSON.stringify(clients));
 }
 
@@ -117,11 +125,12 @@ export function loadProducts(): Product[] {
 }
 
 export function saveProducts(products: Product[]) {
+  if (cloudConfigured) { writeCloudField('products', products); return; }
   localStorage.setItem('invoice_pro_products', JSON.stringify(products));
 }
 
 export function loadSettings(): WorkspaceSettings {
-  const data = localStorage.getItem('invoice_pro_settings');
+  const data = cloudConfigured ? JSON.stringify(readCloudField('settings')) : localStorage.getItem('invoice_pro_settings');
   if (data) {
     try {
       const parsed = JSON.parse(data);
@@ -141,6 +150,7 @@ export function loadSettings(): WorkspaceSettings {
 }
 
 export function saveSettings(settings: WorkspaceSettings) {
+  if (cloudConfigured) { writeCloudField('settings', settings); return; }
   const currency = normalizeCurrencyValue(settings.currency);
   localStorage.setItem('invoice_pro_settings', JSON.stringify({
     ...settings,
@@ -148,4 +158,20 @@ export function saveSettings(settings: WorkspaceSettings) {
     currencyLocale: settings.currencyLocale || getCurrencyLocale(currency),
     theme: normalizeTheme(settings.theme)
   }));
+}
+
+export function loadLegacyArchive(): unknown {
+  return cloudConfigured ? readCloudField('legacyArchive') : JSON.parse(localStorage.getItem('invoice_pro_legacy_archive') || 'null');
+}
+export function saveLegacyArchive(value: unknown) {
+  if (cloudConfigured) writeCloudField('legacyArchive', value);
+  else localStorage.setItem('invoice_pro_legacy_archive', JSON.stringify(value));
+}
+export function loadCategories(): string[] {
+  if (cloudConfigured) return readCloudField('categories');
+  try { const values = JSON.parse(localStorage.getItem('invoice-pro-product-categories') || '[]'); return Array.isArray(values) ? values.filter(value => typeof value === 'string') : []; } catch { return []; }
+}
+export function saveCategories(values: string[]) {
+  if (cloudConfigured) writeCloudField('categories', values);
+  else localStorage.setItem('invoice-pro-product-categories', JSON.stringify(values));
 }

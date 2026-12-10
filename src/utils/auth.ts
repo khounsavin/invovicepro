@@ -1,3 +1,4 @@
+import { isTotpEnabled, verifyTotpCode } from './totp';
 const CREDENTIAL_KEY = 'invoice_pro_admin_credentials';
 const SESSION_KEY = 'invoice_pro_authenticated';
 const ITERATIONS = 210_000;
@@ -71,4 +72,35 @@ export const changeAdminPassword = async (currentPassword: string, newPassword: 
   if (!(await verifyAdminPassword(currentPassword))) return false;
   await setAdminPassword(newPassword);
   return true;
+};
+
+const RECOVERY_KEY = 'invoice_pro_password_recovery';
+
+export const hasRecoveryCode = () => Boolean(localStorage.getItem(RECOVERY_KEY));
+
+// Only the hash is persisted; the displayed recovery code must be saved by its owner.
+export const generateRecoveryCode = async (currentPassword: string) => {
+  if (!(await verifyAdminPassword(currentPassword))) throw new Error('Incorrect current password.');
+  const raw = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const code = raw.match(/.{4}/g)!.join('-');
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  localStorage.setItem(RECOVERY_KEY, JSON.stringify({ salt: toBase64(salt), hash: await deriveHash(raw, salt) }));
+  return code;
+};
+
+export const resetForgottenPassword = async (username: string, recoveryCode: string, newPassword: string, totpCode = '') => {
+  if (username.trim().toLowerCase() !== getAdminUsername() || newPassword.length < 8) return false;
+  const normalizedCode = recoveryCode.replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[0-9A-F]{32}$/.test(normalizedCode)) return false;
+  try {
+    const recovery = JSON.parse(localStorage.getItem(RECOVERY_KEY) || '');
+    if (await deriveHash(normalizedCode, fromBase64(recovery.salt)) !== recovery.hash) return false;
+    if (isTotpEnabled() && !(await verifyTotpCode(totpCode))) return false;
+    await setAdminPassword(newPassword);
+    localStorage.removeItem(RECOVERY_KEY);
+    logout();
+    return true;
+  } catch {
+    return false;
+  }
 };
