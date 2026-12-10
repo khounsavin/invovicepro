@@ -22,6 +22,8 @@ interface QuotationsViewProps {
   quotations: Quotation[];
   clients: Client[];
   settings: WorkspaceSettings;
+  onConvertQuotation: (quotation: Quotation) => void;
+  convertedQuotationIds: string[];
   onCreateQuotationClick: () => void;
   onViewQuotation: (quotation: Quotation) => void;
   onDuplicateQuotation: (quotation: Quotation) => void;
@@ -61,6 +63,8 @@ export default function QuotationsView({
   quotations,
   clients,
   settings,
+  onConvertQuotation,
+  convertedQuotationIds,
   onCreateQuotationClick,
   onViewQuotation,
   onDuplicateQuotation,
@@ -82,7 +86,7 @@ export default function QuotationsView({
 
     const rect = e.currentTarget.getBoundingClientRect();
     const menuWidth = 192;
-    const menuHeight = 304;
+    const menuHeight = 352;
     const margin = 8;
     const left = Math.min(
       Math.max(margin, rect.right - menuWidth),
@@ -135,7 +139,7 @@ export default function QuotationsView({
   const activeQuotation = activeDropdown ? filteredQuotations.find(quotation => quotation.id === activeDropdown) : null;
 
   return (
-    <div className="space-y-lg animate-fade-in">
+    <div className="page-view space-y-lg animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>
           <h2 className="font-display text-headline-lg font-bold text-primary">Quotations</h2>
@@ -346,6 +350,18 @@ export default function QuotationsView({
               >
                 <Copy className="w-3.5 h-3.5" /> Duplicate
               </button>
+              {activeQuotation.status === 'ACCEPTED' && (
+                <button
+                  onClick={() => {
+                    setActiveDropdown(null);
+                    setDropdownPosition(null);
+                    onConvertQuotation(activeQuotation);
+                  }}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-xs text-primary font-semibold hover:bg-surface-container transition-colors"
+                >
+                  <FileText className="w-3.5 h-3.5" /> {convertedQuotationIds.includes(activeQuotation.id) ? 'View Invoice' : 'Convert to Invoice'}
+                </button>
+              )}
               <div className="border-t border-outline-variant my-1"></div>
               {(['DRAFT', 'SENT', 'ACCEPTED', 'DECLINED', 'EXPIRED'] as QuotationStatus[]).map(status => (
                 <button

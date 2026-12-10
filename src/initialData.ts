@@ -5,10 +5,15 @@ const normalizeTheme = (theme: unknown): WorkspaceSettings['theme'] => {
   return theme === 'frosted-dark' ? 'frosted-dark' : 'frosted-light';
 };
 
-const DEMO_CLIENT_IDS = new Set(['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6']);
-const DEMO_PRODUCT_IDS = new Set(['p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6']);
-const DEMO_INVOICE_IDS = new Set(['INV-9402', 'INV-9398', 'INV-9395', 'INV-9391', 'INV-9388']);
-const DEMO_QUOTATION_IDS = new Set(['QUO-2101']);
+declare const __LOCAL_RECOVERED_DATA__: {
+  source: string;
+  invoices: Invoice[];
+  quotations: Quotation[];
+  clients: Client[];
+  products: Product[];
+  legacyArchive: unknown;
+} | null;
+const recoveredData = __LOCAL_RECOVERED_DATA__;
 
 export const INITIAL_CLIENTS: Client[] = [];
 export const INITIAL_PRODUCTS: Product[] = [];
@@ -44,15 +49,25 @@ export const DEFAULT_SETTINGS: WorkspaceSettings = {
   adminRole: 'Workspace Admin'
 };
 
-const removeDemoRecords = <T extends { id: string }>(records: T[], demoIds: Set<string>) => {
-  return records.filter(record => !demoIds.has(record.id));
-};
-
 const loadCollection = <T extends { id: string }>(
   key: string,
-  fallback: T[],
-  demoIds: Set<string>
+  fallback: T[]
 ): T[] => {
+  if (recoveredData) {
+    const importKey = `invoice_pro_import_${recoveredData.source}_${key}`;
+    if (!localStorage.getItem(importKey)) {
+      const collectionName = key.replace('invoice_pro_', '') as 'clients' | 'products' | 'invoices' | 'quotations';
+      const imported = recoveredData[collectionName] as unknown as T[];
+      const stored = localStorage.getItem(key);
+      const existing = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(existing)) throw new Error(`Invalid stored collection: ${key}`);
+      const merged = new Map(existing.map(record => [record.id, record]));
+      imported.forEach(record => merged.set(record.id, record));
+      localStorage.setItem(key, JSON.stringify([...merged.values()]));
+      localStorage.setItem('invoice_pro_legacy_archive', JSON.stringify(recoveredData.legacyArchive));
+      localStorage.setItem(importKey, 'true');
+    }
+  }
   const data = localStorage.getItem(key);
   if (!data) return fallback;
 
@@ -60,11 +75,7 @@ const loadCollection = <T extends { id: string }>(
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed)) return fallback;
 
-    const cleaned = removeDemoRecords(parsed, demoIds);
-    if (cleaned.length !== parsed.length) {
-      localStorage.setItem(key, JSON.stringify(cleaned));
-    }
-    return cleaned;
+    return parsed;
   } catch {
     return fallback;
   }
@@ -72,7 +83,7 @@ const loadCollection = <T extends { id: string }>(
 
 // Local storage helper functions
 export function loadInvoices(): Invoice[] {
-  return loadCollection('invoice_pro_invoices', INITIAL_INVOICES, DEMO_INVOICE_IDS);
+  return loadCollection('invoice_pro_invoices', INITIAL_INVOICES);
 }
 
 export function saveInvoices(invoices: Invoice[]) {
@@ -80,7 +91,7 @@ export function saveInvoices(invoices: Invoice[]) {
 }
 
 export function loadQuotations(): Quotation[] {
-  return loadCollection('invoice_pro_quotations', INITIAL_QUOTATIONS, DEMO_QUOTATION_IDS);
+  return loadCollection('invoice_pro_quotations', INITIAL_QUOTATIONS);
 }
 
 export function saveQuotations(quotations: Quotation[]) {
@@ -88,7 +99,7 @@ export function saveQuotations(quotations: Quotation[]) {
 }
 
 export function loadClients(): Client[] {
-  return loadCollection('invoice_pro_clients', INITIAL_CLIENTS, DEMO_CLIENT_IDS);
+  return loadCollection('invoice_pro_clients', INITIAL_CLIENTS);
 }
 
 export function saveClients(clients: Client[]) {
@@ -96,7 +107,7 @@ export function saveClients(clients: Client[]) {
 }
 
 export function loadProducts(): Product[] {
-  return loadCollection<Product>('invoice_pro_products', INITIAL_PRODUCTS, DEMO_PRODUCT_IDS).map(product => ({
+  return loadCollection<Product>('invoice_pro_products', INITIAL_PRODUCTS).map(product => ({
     ...product,
     stockQuantity: Number.isFinite(product.stockQuantity)
       ? product.stockQuantity

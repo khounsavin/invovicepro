@@ -288,7 +288,7 @@ export default function ProductsView({
   const catalogHighlights = [...products].sort((a, b) => b.unitPrice - a.unitPrice).slice(0, 2);
 
   return (
-    <div className="space-y-lg animate-fade-in font-sans">
+    <div className="page-view space-y-lg animate-fade-in font-sans">
       {/* Top Title and Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>

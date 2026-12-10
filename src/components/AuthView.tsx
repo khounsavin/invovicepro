@@ -40,15 +40,15 @@ export default function AuthView({ isSetup, onAuthenticated }: { isSetup: boolea
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-5 py-10 bg-surface">
+    <main className="auth-screen min-h-screen flex items-center justify-center px-5 py-10 bg-surface">
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-xl p-8 space-y-6"
+        className="auth-card rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-xl p-8 space-y-6"
         style={{ width: 'min(100%, 440px)' }}
       >
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center"><Building2 className="w-6 h-6" /></div>
-          <div><h1 className="font-display text-xl font-bold text-on-surface">Invoice Pro</h1><p className="text-xs text-secondary">Administrator access</p></div>
+          <div><h1 className="font-display text-xl font-bold text-on-surface">Invoice Pro</h1><p className="text-xs text-secondary">Welcome to your workspace</p></div>
         </div>
         <div className="p-md rounded-xl bg-primary/5 border border-primary/15 flex gap-3">
           <ShieldCheck className="w-5 h-5 text-primary shrink-0" />

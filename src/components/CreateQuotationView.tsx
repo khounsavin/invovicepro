@@ -1,3 +1,4 @@
+import NotesText from './NotesText';
 import React, { useEffect, useState } from 'react';
 import { formatDisplayDate } from '../utils/date';
 import {
@@ -28,6 +29,7 @@ interface CreateQuotationViewProps {
   quotationToEdit?: Quotation | null;
   isDuplicate?: boolean;
   onSaveQuotation: (quotation: Quotation) => void;
+  onConvertQuotation: (quotation: Quotation) => void;
   onCancel: () => void;
 }
 
@@ -65,6 +67,7 @@ export default function CreateQuotationView({
   quotationToEdit,
   isDuplicate = false,
   onSaveQuotation,
+  onConvertQuotation,
   onCancel
 }: CreateQuotationViewProps) {
   const isEditing = !!quotationToEdit && !isDuplicate;
@@ -76,11 +79,12 @@ export default function CreateQuotationView({
   const [billingAddress, setBillingAddress] = useState('');
   const [currency, setCurrency] = useState(normalizeCurrencyValue(settings.currency));
   const [quoteDate, setQuoteDate] = useState(getTodayValue());
-  const [validUntil, setValidUntil] = useState(addDays(new Date(), 30));
+  const [validUntil, setValidUntil] = useState(addDays(new Date(), 7));
   const [status, setStatus] = useState<QuotationStatus>('DRAFT');
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
   const [notes, setNotes] = useState(settings.defaultQuotationNotes || 'We appreciate the opportunity to provide this quotation.');
   const [terms, setTerms] = useState(settings.defaultQuotationTerms || 'Quotation is valid until the listed expiration date. Scope changes may require a revised quotation.');
+  const [showTax, setShowTax] = useState(false);
   const [taxRate, setTaxRate] = useState(settings.defaultTaxRate);
   const [discount, setDiscount] = useState(0);
   const [showDiscountInput, setShowDiscountInput] = useState(false);
@@ -98,11 +102,12 @@ export default function CreateQuotationView({
       setBillingAddress(quotationToEdit.billingAddress);
       setCurrency(normalizeCurrencyValue(quotationToEdit.currency));
       setQuoteDate(isDuplicate ? getTodayValue() : quotationToEdit.quoteDate);
-      setValidUntil(isDuplicate ? addDays(new Date(), 30) : quotationToEdit.validUntil);
+      setValidUntil(isDuplicate ? addDays(new Date(), 7) : quotationToEdit.validUntil);
       setStatus(isDuplicate ? 'DRAFT' : quotationToEdit.status);
       setLineItems(quotationToEdit.items);
       setNotes(quotationToEdit.notes);
       setTerms(quotationToEdit.terms);
+      setShowTax(quotationToEdit.showTax !== false);
       setTaxRate(quotationToEdit.taxRate);
       setDiscount(quotationToEdit.discount);
       setShowDiscountInput(quotationToEdit.discount > 0);
@@ -112,11 +117,12 @@ export default function CreateQuotationView({
 
     setQuotationNumber(getGeneratedQuotationNumber(settings));
     setCurrency(normalizeCurrencyValue(settings.currency));
+    setShowTax(false);
     setTaxRate(settings.defaultTaxRate);
     setNotes(settings.defaultQuotationNotes || 'We appreciate the opportunity to provide this quotation.');
     setTerms(settings.defaultQuotationTerms || 'Quotation is valid until the listed expiration date. Scope changes may require a revised quotation.');
     setQuoteDate(getTodayValue());
-    setValidUntil(addDays(new Date(), 30));
+    setValidUntil(addDays(new Date(), 7));
     setLineItems([
       {
         id: 'qli-start-1',
@@ -208,8 +214,9 @@ export default function CreateQuotationView({
   const currencySymbol = getCurrencySymbol(currency);
   const formatMoney = (value: number) => formatCurrency(value, currency);
 
-  const handleSaveAction = (nextStatus: QuotationStatus) => {
-    onSaveQuotation({
+  const handleSaveAction = (nextStatus: QuotationStatus, convert = false) => {
+    const save = convert ? onConvertQuotation : onSaveQuotation;
+    save({
       id: quotationNumber,
       clientName: clientName || 'Unassigned Client',
       clientEmail: clientEmail || 'client@example.com',
@@ -221,6 +228,7 @@ export default function CreateQuotationView({
       items: lineItems,
       notes,
       terms,
+      showTax,
       taxRate,
       taxAmount,
       discount,
@@ -275,7 +283,7 @@ export default function CreateQuotationView({
   };
 
   return (
-    <div className="space-y-lg animate-fade-in font-sans">
+    <div className="page-view document-editor space-y-lg animate-fade-in font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-2xl print:hidden">
         <div className="flex items-center gap-md">
           <button
@@ -299,6 +307,16 @@ export default function CreateQuotationView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-secondary cursor-pointer">
+            <input type="checkbox" checked={showTax} onChange={event => setShowTax(event.target.checked)} className="h-4 w-4 accent-primary" />
+            Show tax
+          </label>
+          <button
+            onClick={() => handleSaveAction('ACCEPTED', status === 'ACCEPTED')}
+            className="px-5 py-2.5 bg-tertiary-container/20 text-on-tertiary-container border border-tertiary-container/30 rounded-lg font-semibold hover:opacity-90 transition-all text-sm"
+          >
+            {status === 'ACCEPTED' ? 'Convert to Invoice' : 'Confirm Quotation'}
+          </button>
           <button
             onClick={() => {
               setStatus('DRAFT');
@@ -455,39 +473,44 @@ export default function CreateQuotationView({
             </table>
           </div>
 
-          <div className="flex justify-end">
-            <div className="bg-surface-container-low rounded-xl border border-outline-variant p-lg space-y-2 w-full md:w-80">
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary">Subtotal</span>
-                <span className="font-mono font-semibold">{formatMoney(subtotal)}</span>
+          {/* Bottom Totals & Notes */}
+          <div className="document-after-items grid grid-cols-1 md:grid-cols-2 gap-lg pt-lg border-t border-outline-variant">
+            <div className="space-y-md">
+              <div>
+                <span className="block text-xs font-bold text-on-surface uppercase tracking-wider mb-2">Notes</span>
+                <NotesText text={notes} className="text-xs text-secondary" />
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary">Tax ({taxRate}%)</span>
-                <span className="font-mono font-semibold">{formatMoney(taxAmount)}</span>
+              <div>
+                <span className="block text-xs font-bold text-on-surface uppercase tracking-wider mb-2">Terms & Conditions</span>
+                <p className="text-xs text-secondary/80 leading-relaxed italic">{terms}</p>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary">Discount</span>
-                <span className="font-mono font-semibold">{formatMoney(discount)}</span>
+            </div>
+
+            <div className="invoice-totals-card bg-surface-container-low p-6 rounded-xl border border-outline-variant space-y-3 font-sans">
+              <div className="flex justify-between items-center text-on-surface text-sm">
+                <span>Subtotal</span>
+                <span className="font-mono font-medium">{formatMoney(subtotal)}</span>
+              </div>
+              {showTax && (<div className="flex justify-between items-center text-on-surface text-sm">
+                <span>Tax ({taxRate}%)</span>
+                <span className="font-mono font-medium">{formatMoney(taxAmount)}</span>
+              </div>)}
+              <div className={`flex justify-between items-center text-sm ${discount > 0 ? 'text-error' : 'text-on-surface'}`}>
+                <span>Discount</span>
+                <span className="font-mono font-medium">{discount > 0 ? '-' : ''}{formatMoney(discount)}</span>
               </div>
               <div className="border-t border-outline-variant pt-3 flex justify-between items-end">
-                <span className="font-bold text-primary">Quotation Total</span>
-                <span className="text-2xl font-bold text-primary tabular-nums">{formatMoney(totalAmount)}</span>
+                <div>
+                  <span className="font-bold text-primary block text-sm">Total Amount</span>
+                  <span className="invoice-currency-code text-[10px] text-secondary tracking-widest font-bold">{currencyCode}</span>
+                </div>
+                <span className="text-2xl font-bold font-display text-primary-container">{formatMoney(totalAmount)}</span>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-lg pt-lg border-t border-outline-variant">
-            <div className="space-y-lg">
-              <div>
-                <h3 className="text-xs font-bold text-secondary uppercase mb-2">Notes</h3>
-                <p className="text-sm text-secondary whitespace-pre-wrap">{notes}</p>
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-secondary uppercase mb-2">Terms</h3>
-                <p className="text-sm text-secondary whitespace-pre-wrap">{terms}</p>
-              </div>
-            </div>
-
+          <div className="invoice-payment-footer grid grid-cols-1 md:grid-cols-2 gap-xl pt-2xl mt-8">
+            <div aria-hidden="true" />
             <div className="flex justify-end items-end pt-xl md:pt-0">
               <div className="w-full md:w-72 space-y-1">
                 {settings.signatureUrl && (
@@ -502,6 +525,7 @@ export default function CreateQuotationView({
               </div>
             </div>
           </div>
+
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-outline-variant shadow-sm p-xl space-y-2xl">
@@ -574,7 +598,11 @@ export default function CreateQuotationView({
                   <input
                     type="date"
                     value={quoteDate}
-                    onChange={(e) => setQuoteDate(e.target.value)}
+                    onChange={(e) => {
+                      const date = e.target.value;
+                      setQuoteDate(date);
+                      if (date && !isEditing) setValidUntil(addDays(new Date(`${date}T00:00:00Z`), 7));
+                    }}
                     className="w-full bg-surface border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
                   />
                 </div>
@@ -758,7 +786,7 @@ export default function CreateQuotationView({
               </div>
               <div className="border-t border-outline-variant pt-4 flex justify-between items-end">
                 <div>
-                  <span className="text-primary font-bold block text-sm">Quotation Total</span>
+                  <span className="text-primary font-bold block text-sm">Total Amount</span>
                   <span className="text-[10px] text-secondary uppercase tracking-widest font-bold">{currencyCode}</span>
                 </div>
                 <span className="text-3xl font-bold font-display text-primary-container tabular-nums">{formatMoney(totalAmount)}</span>

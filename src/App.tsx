@@ -1,3 +1,6 @@
+import { getLocalDate } from './utils/date';
+import { readRoute, pagePath, documentPath, ViewType } from './utils/routes';
+import { quotationToInvoice } from './utils/quotation';
 import React, { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
@@ -45,12 +48,27 @@ import { getCurrencyLocale, normalizeCurrencyValue } from './utils/currency';
 import { changeAdminPassword, hasAdminCredentials, hasAuthenticatedSession, logout } from './utils/auth';
 
 
-type ViewType = 'Dashboard' | 'Invoices' | 'Quotations' | 'Clients' | 'Products' | 'Reports' | 'Settings' | 'CreateInvoice' | 'CreateQuotation';
 
 export default function App() {
   const [authenticated, setAuthenticated] = useState(hasAuthenticatedSession());
-  const [needsSetup] = useState(!hasAdminCredentials());
-  const [currentView, setCurrentView] = useState<ViewType>('Dashboard');
+  const needsSetup = !hasAdminCredentials();
+  const [route, setRoute] = useState(() => readRoute(window.location.pathname));
+  const currentView = route.view;
+  const navigate = (path: string) => {
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    setRoute(readRoute(path));
+    setMobileMenuOpen(false);
+  };
+  const setCurrentView = (view: ViewType) => navigate(pagePath(view));
+  useEffect(() => {
+    if (window.location.pathname === '/') window.history.replaceState(null, '', '/dashboard');
+    const onPopState = () => {
+      setRoute(readRoute(window.location.pathname));
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Core state synced with localStorage
@@ -61,10 +79,10 @@ export default function App() {
   const [settings, setSettings] = useState<WorkspaceSettings | null>(null);
 
   // Editing state
-  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
-  const [isDuplicating, setIsDuplicating] = useState(false);
-  const [editingQuotation, setEditingQuotation] = useState<Quotation | null>(null);
-  const [isDuplicatingQuotation, setIsDuplicatingQuotation] = useState(false);
+  const editingInvoice = currentView === 'CreateInvoice' && route.id ? invoices.find(invoice => invoice.id === route.id) ?? null : null;
+  const isDuplicating = currentView === 'CreateInvoice' && !!route.duplicate;
+  const editingQuotation = currentView === 'CreateQuotation' && route.id ? quotations.find(quotation => quotation.id === route.id) ?? null : null;
+  const isDuplicatingQuotation = currentView === 'CreateQuotation' && !!route.duplicate;
 
   // Custom confirmation modal state
   const [confirmState, setConfirmState] = useState<{
@@ -133,42 +151,13 @@ export default function App() {
     saveSettings(normalizedSettings);
   };
 
-  // State action handlers
-  const handleCreateInvoiceClick = () => {
-    setEditingInvoice(null);
-    setIsDuplicating(false);
-    setCurrentView('CreateInvoice');
-  };
-
-  const handleCreateQuotationClick = () => {
-    setEditingQuotation(null);
-    setIsDuplicatingQuotation(false);
-    setCurrentView('CreateQuotation');
-  };
-
-  const handleViewInvoice = (invoice: Invoice) => {
-    setEditingInvoice(invoice);
-    setIsDuplicating(false);
-    setCurrentView('CreateInvoice');
-  };
-
-  const handleDuplicateInvoice = (invoice: Invoice) => {
-    setEditingInvoice(invoice);
-    setIsDuplicating(true);
-    setCurrentView('CreateInvoice');
-  };
-
-  const handleViewQuotation = (quotation: Quotation) => {
-    setEditingQuotation(quotation);
-    setIsDuplicatingQuotation(false);
-    setCurrentView('CreateQuotation');
-  };
-
-  const handleDuplicateQuotation = (quotation: Quotation) => {
-    setEditingQuotation(quotation);
-    setIsDuplicatingQuotation(true);
-    setCurrentView('CreateQuotation');
-  };
+  // Each view and document is represented in the URL.
+  const handleCreateInvoiceClick = () => setCurrentView('CreateInvoice');
+  const handleCreateQuotationClick = () => setCurrentView('CreateQuotation');
+  const handleViewInvoice = (invoice: Invoice) => navigate(documentPath('invoices', invoice.id));
+  const handleDuplicateInvoice = (invoice: Invoice) => navigate(documentPath('invoices', invoice.id, true));
+  const handleViewQuotation = (quotation: Quotation) => navigate(documentPath('quotations', quotation.id));
+  const handleDuplicateQuotation = (quotation: Quotation) => navigate(documentPath('quotations', quotation.id, true));
 
   const handleDeleteInvoice = (id: string) => {
     setConfirmState({
@@ -189,7 +178,8 @@ export default function App() {
   const handleUpdateInvoiceStatus = (id: string, status: InvoiceStatus) => {
     const updated = invoices.map(inv => {
       if (inv.id === id) {
-        return { ...inv, status };
+        const paidDate = status === 'PAID' && inv.status !== 'PAID' ? getLocalDate() : null;
+        return { ...inv, status, ...(paidDate ? { date: paidDate, issueDate: paidDate, dueDate: paidDate } : {}) };
       }
       return inv;
     });
@@ -310,6 +300,7 @@ export default function App() {
     const previous = quantityByProduct(previousInvoice);
     const next = quantityByProduct(nextInvoice);
     const updatedProducts = products.map(product => {
+      if (product.trackInventory === false) return product;
       const restored = previous.get(product.id) || 0;
       const deducted = next.get(product.id) || 0;
       const stockQuantity = Math.max(0, product.stockQuantity + restored - deducted);
@@ -326,9 +317,13 @@ export default function App() {
     let updated: Invoice[];
     const previousInvoice = invoices.find(inv => inv.id === savedInvoice.id) || null;
     const exists = !!previousInvoice;
+    if (savedInvoice.status === 'PAID' && previousInvoice?.status !== 'PAID') {
+      const paidDate = getLocalDate();
+      savedInvoice = { ...savedInvoice, date: paidDate, issueDate: paidDate, dueDate: paidDate };
+    }
     
     if (exists) {
-      updated = invoices.map(inv => inv.id === savedInvoice.id ? savedInvoice : inv);
+      updated = invoices.map(inv => inv.id === savedInvoice.id ? { ...inv, ...savedInvoice } : inv);
     } else {
       updated = [savedInvoice, ...invoices];
       // Increment next sequence number if auto-increment is active
@@ -364,9 +359,23 @@ export default function App() {
     }
 
     handleSaveQuotations(updated);
-    setEditingQuotation(null);
-    setIsDuplicatingQuotation(false);
+
+
     setCurrentView('Quotations');
+  };
+
+  const handleConvertQuotation = (quotation: Quotation) => {
+    if (!settings || quotation.status !== 'ACCEPTED') return;
+    const existing = invoices.find(invoice => invoice.sourceQuotationId === quotation.id);
+    if (existing) {
+      handleViewInvoice(existing);
+      return;
+    }
+    const invoice = quotationToInvoice(quotation, settings, invoices);
+    handleSaveInvoiceFromEditor(invoice);
+
+
+    handleViewInvoice(invoice);
   };
 
   if (!authenticated) {
@@ -384,6 +393,15 @@ export default function App() {
     );
   }
 
+  const missingDocument = route.id && ((currentView === 'CreateInvoice' && !editingInvoice) || (currentView === 'CreateQuotation' && !editingQuotation));
+  if (currentView === 'NotFound' || missingDocument) {
+    return <main className="min-h-screen bg-surface flex flex-col items-center justify-center gap-4 text-on-surface">
+      <h1 className="text-xl font-bold">Page not found</h1>
+      <p className="text-secondary">This page or document is not available in this browser.</p>
+      <button onClick={() => setCurrentView('Dashboard')} className="rounded-lg bg-primary text-white px-4 py-2">Go to Dashboard</button>
+    </main>;
+  }
+
   // Side Navigation Tabs config
   const navItems = [
     { name: 'Dashboard' as ViewType, label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -398,34 +416,36 @@ export default function App() {
   const adminInitials = adminDisplayName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'AD';
 
   return (
-    <div className="min-h-screen bg-surface-container-low flex text-on-surface font-sans antialiased selection:bg-primary/10 selection:text-primary">
+    <div className="workspace-shell min-h-screen bg-surface-container-low flex text-on-surface font-sans antialiased selection:bg-primary/10 selection:text-primary">
       
       {/* 1. Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-surface border-r border-outline-variant shrink-0 sticky top-0 h-screen">
+      <aside className="workspace-sidebar hidden lg:flex flex-col w-64 bg-surface border-r border-outline-variant shrink-0 sticky top-0 h-screen">
         {/* Brand Header */}
-        <div className="h-16 px-5 border-b border-outline-variant flex items-center gap-3">
+        <div className="workspace-brand h-16 px-5 border-b border-outline-variant flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <Building2 className="w-4 h-4 text-white" />
           </div>
           <div>
             <span className="font-display font-extrabold text-sm text-on-surface">Invoice Pro</span>
-            <span className="block text-[10px] font-semibold text-secondary leading-none">Billing workspace</span>
+            <span className="block text-[10px] font-semibold text-secondary leading-none">Business workspace</span>
           </div>
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav aria-label="Main navigation" className="workspace-nav flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <p className="nav-caption">Workspace</p>
           {navItems.map((item) => {
-            const isActive = currentView === item.name;
+            const isActive = currentView === item.name || (item.name === 'Invoices' && currentView === 'CreateInvoice') || (item.name === 'Quotations' && currentView === 'CreateQuotation');
             return (
               <button
                 key={item.name}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => {
                   setCurrentView(item.name);
-                  setEditingInvoice(null);
-                  setEditingQuotation(null);
+
+
                 }}
-                className={`w-full flex items-center px-3 py-2.5 rounded-lg text-left transition-all text-sm font-semibold ${
+                className={`workspace-nav-item w-full flex items-center px-3 py-2.5 rounded-lg text-left transition-all text-sm font-semibold ${
                   isActive 
                     ? 'bg-primary text-white' 
                     : 'text-secondary hover:bg-surface-container-low hover:text-on-surface'
@@ -441,7 +461,7 @@ export default function App() {
         </nav>
 
         {/* Footer info card */}
-        <div className="p-4 border-t border-outline-variant flex items-center gap-3 bg-surface-container">
+        <div className="workspace-profile p-4 border-t border-outline-variant flex items-center gap-3 bg-surface-container">
           <div className="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs shadow-inner">
             {adminInitials}
           </div>
@@ -457,18 +477,18 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         
         {/* Top Status and Interactive App Bar */}
-        <header className="h-16 border-b border-outline-variant bg-surface px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="workspace-topbar h-16 border-b border-outline-variant bg-surface px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-md">
             {/* Mobile menu trigger */}
             <button 
               onClick={() => setMobileMenuOpen(true)}
               className="p-2 border border-outline-variant rounded-lg lg:hidden hover:bg-surface-container-low"
             >
-              <Menu className="w-5 h-5 text-on-surface" />
+              <Menu className="w-5 h-5 text-on-surface" /><span className="sr-only">Open navigation</span>
             </button>
 
             {/* Selected Workspace Indicator */}
-            <div className="flex items-center gap-3">
+            <div className="workspace-breadcrumb flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg overflow-hidden border border-outline-variant bg-surface-container flex items-center justify-center">
                 {settings.logoUrl ? (
                   <img src={settings.logoUrl} className="w-full h-full object-cover" alt="Workspace Logo" referrerPolicy="no-referrer" />
@@ -478,7 +498,7 @@ export default function App() {
               </div>
               <div>
                 <span className="font-sans font-bold text-sm text-on-surface leading-tight block">{settings.companyName}</span>
-                <span className="block text-xs text-secondary font-medium">{settings.timezone}</span>
+                <span className="block text-xs text-secondary font-medium">{currentView === 'CreateInvoice' ? 'Invoice editor' : currentView === 'CreateQuotation' ? 'Quotation editor' : navItems.find(item => item.name === currentView)?.label}</span>
               </div>
             </div>
           </div>
@@ -499,13 +519,9 @@ export default function App() {
               }}
               className="hidden sm:block bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-semibold text-secondary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer transition-all"
             >
-              <option value="frosted-light">Frost Glass</option>
-              <option value="frosted-dark">Aurora Dusk</option>
+              <option value="frosted-light">Light</option>
+              <option value="frosted-dark">Dark</option>
             </select>
-
-            <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tertiary-container border border-tertiary-container/20 text-on-tertiary-container text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-on-tertiary-container"></span> Synced
-            </span>
 
             {currentView !== 'CreateInvoice' && currentView !== 'CreateQuotation' && (
               <button 
@@ -519,7 +535,7 @@ export default function App() {
         </header>
 
         {/* 3. Main Dashboard View Router */}
-        <main className="flex-1 p-3 md:p-4 lg:p-5 w-full pb-12">
+        <main className="workspace-content flex-1 p-3 md:p-4 lg:p-5 w-full pb-12">
           {currentView === 'Dashboard' && (
             <DashboardView 
               invoices={invoices}
@@ -555,6 +571,8 @@ export default function App() {
               onCreateQuotationClick={handleCreateQuotationClick}
               onViewQuotation={handleViewQuotation}
               onDuplicateQuotation={handleDuplicateQuotation}
+              onConvertQuotation={handleConvertQuotation}
+              convertedQuotationIds={invoices.map(invoice => invoice.sourceQuotationId).filter(Boolean) as string[]}
               onDeleteQuotation={handleDeleteQuotation}
               onUpdateQuotationStatus={handleUpdateQuotationStatus}
             />
@@ -599,12 +617,14 @@ export default function App() {
               onSaveInvoices={handleSaveInvoices}
               onSaveClients={handleSaveClients}
               onSaveProducts={handleSaveProducts}
+              quotations={quotations}
+              onSaveQuotations={handleSaveQuotations}
               onChangePassword={changeAdminPassword}
             />
           )}
 
           {currentView === 'CreateInvoice' && (
-            <CreateInvoiceView 
+            <CreateInvoiceView
               clients={clients}
               products={products}
               settings={settings}
@@ -612,12 +632,12 @@ export default function App() {
               isDuplicate={isDuplicating}
               onSaveInvoice={(savedInvoice) => {
                 handleSaveInvoiceFromEditor(savedInvoice);
-                setEditingInvoice(null);
-                setIsDuplicating(false);
+
+
               }}
               onCancel={() => {
-                setEditingInvoice(null);
-                setIsDuplicating(false);
+
+
                 setCurrentView('Invoices');
               }}
               onAddClient={handleAddClient}
@@ -632,9 +652,10 @@ export default function App() {
               quotationToEdit={editingQuotation}
               isDuplicate={isDuplicatingQuotation}
               onSaveQuotation={handleSaveQuotationFromEditor}
+              onConvertQuotation={(quotation) => { handleSaveQuotationFromEditor(quotation); handleConvertQuotation(quotation); }}
               onCancel={() => {
-                setEditingQuotation(null);
-                setIsDuplicatingQuotation(false);
+
+
                 setCurrentView('Quotations');
               }}
             />
@@ -664,14 +685,14 @@ export default function App() {
 
               <nav className="space-y-1.5">
                 {navItems.map((item) => {
-                  const isActive = currentView === item.name;
+                  const isActive = currentView === item.name || (item.name === 'Invoices' && currentView === 'CreateInvoice') || (item.name === 'Quotations' && currentView === 'CreateQuotation');
                   return (
                     <button
                       key={item.name}
                       onClick={() => {
                         setCurrentView(item.name);
-                        setEditingInvoice(null);
-                        setEditingQuotation(null);
+
+
                         setMobileMenuOpen(false);
                       }}
                       className={`w-full flex items-center px-4 py-3 rounded-xl text-left font-bold uppercase tracking-wider text-xs ${

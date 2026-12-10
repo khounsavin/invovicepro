@@ -177,7 +177,7 @@ export default function ReportsView({ invoices, clients, settings }: ReportsView
   };
 
   return (
-    <div className="space-y-lg animate-fade-in font-sans">
+    <div className="page-view space-y-lg animate-fade-in font-sans">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-lg">
         <div>

@@ -153,7 +153,7 @@ export default function ClientsView({
   const previewInitials = getInitials(newClientName);
 
   return (
-    <div className="space-y-lg animate-fade-in">
+    <div className="page-view space-y-lg animate-fade-in">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>

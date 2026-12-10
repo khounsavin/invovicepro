@@ -165,12 +165,12 @@ export default function DashboardView({
   const overdueFollowUp = recentInvoices.find(invoice => invoice.status === 'OVERDUE');
 
   return (
-    <div className="space-y-lg animate-fade-in">
+    <div className="page-view space-y-lg animate-fade-in">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-xl gap-md">
         <div>
-          <h2 className="font-display text-headline-lg font-bold text-on-surface">Dashboard</h2>
-          <p className="font-sans text-body-md text-secondary">Revenue, collection status, and recent invoice activity.</p>
+          <h2 className="font-display text-headline-lg font-bold text-on-surface">Financial overview</h2>
+          <p className="font-sans text-body-md text-secondary">A clear view of your business. Every invoice, every payment.</p>
         </div>
         <div className="w-full md:w-auto md:min-w-[28rem] bg-surface-container-lowest border border-outline-variant rounded-xl p-1 shadow-sm">
           <div className="grid grid-cols-3 gap-1">
@@ -239,7 +239,7 @@ export default function DashboardView({
       </div>
 
       {/* KPI Cards Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
+      <div className="metric-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
         {/* Card 1: Total Revenue */}
         <div className="bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between mb-md">
@@ -300,7 +300,7 @@ export default function DashboardView({
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
+      <div className="dashboard-charts grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
         {/* Large Revenue Chart */}
         <div className="md:col-span-2 lg:col-span-2 bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm">
           <div className="flex items-center justify-between mb-xl">

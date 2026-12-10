@@ -1,3 +1,4 @@
+import NotesText from './NotesText';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, 
@@ -25,7 +26,7 @@ import {
   normalizeCurrencyValue
 } from '../utils/currency';
 import { createPdfBlob, downloadPdf, getTelegramConfigError, sendPdfToTelegram } from '../utils/telegram';
-import { formatDisplayDate } from '../utils/date';
+import { formatDisplayDate, getLocalDate } from '../utils/date';
 
 interface CreateInvoiceViewProps {
   clients: Client[];
@@ -61,6 +62,7 @@ export default function CreateInvoiceView({
   const [lineItems, setLineItems] = useState<LineItem[]>([]);
   const [notes, setNotes] = useState(settings.defaultInvoiceNotes || 'Thank you for your business!');
   const [terms, setTerms] = useState(settings.defaultInvoiceTerms || 'Payment is due within 30 days. Late payments may be subject to a 1.5% monthly interest fee.');
+  const [showTax, setShowTax] = useState(false);
   const [taxRate, setTaxRate] = useState(settings.defaultTaxRate);
   const [discount, setDiscount] = useState(0);
   const [showDiscountInput, setShowDiscountInput] = useState(false);
@@ -171,6 +173,7 @@ export default function CreateInvoiceView({
       setLineItems(invoiceToEdit.items);
       setNotes(invoiceToEdit.notes);
       setTerms(invoiceToEdit.terms);
+      setShowTax(invoiceToEdit.showTax !== false);
       setTaxRate(invoiceToEdit.taxRate);
       setDiscount(invoiceToEdit.discount);
       if (invoiceToEdit.discount > 0) setShowDiscountInput(true);
@@ -185,7 +188,8 @@ export default function CreateInvoiceView({
       }
       setInvoiceNumber(nextNum);
       setCurrency(normalizeCurrencyValue(settings.currency));
-      setTaxRate(settings.defaultTaxRate);
+      setShowTax(false);
+    setTaxRate(settings.defaultTaxRate);
       setNotes(settings.defaultInvoiceNotes || 'Thank you for your business!');
       setTerms(settings.defaultInvoiceTerms || 'Payment is due within 30 days. Late payments may be subject to a 1.5% monthly interest fee.');
       setInvoiceStatus('DRAFT');
@@ -421,6 +425,7 @@ Billing & Accounts Dept`;
       items: lineItems,
       notes: notes,
       terms: terms,
+      showTax,
       taxRate: taxRate,
       taxAmount: taxAmount,
       discount: discount,
@@ -448,7 +453,8 @@ Billing & Accounts Dept`;
         items: lineItems,
         notes: notes,
         terms: terms,
-        taxRate: taxRate,
+        showTax,
+      taxRate: taxRate,
         taxAmount: taxAmount,
         discount: discount,
         currency: currency
@@ -457,7 +463,7 @@ Billing & Accounts Dept`;
   };
 
   return (
-    <div className="space-y-lg animate-fade-in font-sans">
+    <div className="page-view document-editor space-y-lg animate-fade-in font-sans">
       {/* Top action header bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-2xl print:hidden">
         <div className="flex items-center gap-md">
@@ -487,6 +493,10 @@ Billing & Accounts Dept`;
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-secondary cursor-pointer">
+            <input type="checkbox" checked={showTax} onChange={event => setShowTax(event.target.checked)} className="h-4 w-4 accent-primary" />
+            Show tax
+          </label>
           <button 
             onClick={() => {
               setInvoiceStatus('DRAFT');
@@ -557,6 +567,11 @@ Billing & Accounts Dept`;
                 value={invoiceStatus}
                 onChange={(e) => {
                   const newStatus = e.target.value as InvoiceStatus;
+                  if (newStatus === 'PAID' && invoiceStatus !== 'PAID') {
+                    const paidDate = getLocalDate();
+                    setIssueDate(paidDate);
+                    setDueDate(paidDate);
+                  }
                   setInvoiceStatus(newStatus);
                   if (notifyClient) {
                     generateEmailTemplate(newStatus);
@@ -637,8 +652,8 @@ Billing & Accounts Dept`;
               <h1 className="text-sm font-bold font-display text-primary whitespace-nowrap">{settings.companyName}</h1>
             </div>
             <div className="text-right">
+              <h2 className="text-2xl font-bold font-display text-primary mb-1">INVOICE</h2>
               <span className="invoice-reference text-xl font-bold font-mono text-secondary block">{invoiceNumber}</span>
-              <span className="text-xs text-secondary block mt-1 font-semibold uppercase">Invoice Statement</span>
             </div>
           </div>
 
@@ -702,11 +717,11 @@ Billing & Accounts Dept`;
           </table>
 
           {/* Bottom Totals & Notes */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-lg pt-lg border-t border-outline-variant">
+          <div className="document-after-items grid grid-cols-1 md:grid-cols-2 gap-lg pt-lg border-t border-outline-variant">
             <div className="space-y-md">
               <div>
                 <span className="block text-xs font-bold text-outline uppercase tracking-wider mb-2">Notes</span>
-                <p className="text-xs text-secondary leading-relaxed whitespace-pre-line">{notes}</p>
+                <NotesText text={notes} className="text-xs text-secondary" />
               </div>
               <div>
                 <span className="block text-xs font-bold text-outline uppercase tracking-wider mb-2">Terms & Conditions</span>
@@ -719,16 +734,14 @@ Billing & Accounts Dept`;
                 <span>Subtotal</span>
                 <span className="font-mono font-medium">{formatInvoiceMoney(subtotal)}</span>
               </div>
-              <div className="flex justify-between items-center text-secondary text-sm">
+              {showTax && (<div className="flex justify-between items-center text-secondary text-sm">
                 <span>Tax ({taxRate}%)</span>
                 <span className="font-mono font-medium">{formatInvoiceMoney(taxAmount)}</span>
+              </div>)}
+              <div className={`flex justify-between items-center text-sm ${discount > 0 ? 'text-error' : 'text-on-surface'}`}>
+                <span>Discount</span>
+                <span className="font-mono font-medium">{discount > 0 ? '-' : ''}{formatInvoiceMoney(discount)}</span>
               </div>
-              {discount > 0 && (
-                <div className="flex justify-between items-center text-error text-sm">
-                  <span>Discount</span>
-                  <span className="font-mono font-bold">-{formatInvoiceMoney(discount)}</span>
-                </div>
-              )}
               <div className="border-t border-outline-variant pt-3 flex justify-between items-end">
                 <div>
                   <span className="font-bold text-primary block text-sm">Total Amount Due</span>
@@ -939,7 +952,7 @@ Billing & Accounts Dept`;
                         >
                           <option value="">Custom item</option>
                           {products.map(product => (
-                            <option key={product.id} value={product.id} disabled={product.stockQuantity <= 0 && item.productId !== product.id}>
+                            <option key={product.id} value={product.id} disabled={product.trackInventory !== false && product.stockQuantity <= 0 && item.productId !== product.id}>
                               {product.name} ({formatInvoiceMoney(product.unitPrice)}) — {product.stockQuantity} in stock
                             </option>
                           ))}

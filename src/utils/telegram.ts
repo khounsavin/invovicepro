@@ -30,14 +30,9 @@ const waitForPdfAssets = async (element: HTMLElement) => {
   await Promise.all(pendingImages);
 };
 
-const getViteEnv = (key: string) => {
-  const env = (import.meta as any).env;
-  return typeof env?.[key] === 'string' ? env[key] : '';
-};
-
 export const getTelegramConfig = (settings: WorkspaceSettings) => ({
-  botToken: settings.telegramBotToken || getViteEnv('VITE_TELEGRAM_BOT_TOKEN'),
-  chatId: settings.telegramChatId || getViteEnv('VITE_TELEGRAM_CHAT_ID')
+  botToken: settings.telegramBotToken || '',
+  chatId: settings.telegramChatId || ''
 });
 
 export const getTelegramConfigError = (settings: WorkspaceSettings) => {

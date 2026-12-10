@@ -50,8 +50,8 @@
 @layer base {
   :root,
   body.theme-frosted-light {
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
+    --primary: #167fbd;
+    --primary-hover: #11669b;
     --secondary: #64748b;
     --on-surface: #0f172a;
     --outline: #cbd5e1;
@@ -62,7 +62,7 @@
     --surface-container-lowest: #ffffff;
     --surface-container-high: #e2e8f0;
     --surface-container-highest: #cbd5e1;
-    --primary-container: #2563eb;
+    --primary-container: #167fbd;
     --on-primary-container: #ffffff;
     --secondary-container: #eef2f7;
     --on-secondary-container: #334155;
@@ -86,7 +86,7 @@
     --surface-container-lowest: #0b1120;
     --surface-container-high: #1f2937;
     --surface-container-highest: #334155;
-    --primary-container: #2563eb;
+    --primary-container: #167fbd;
     --on-primary-container: #ffffff;
     --secondary-container: #1f2937;
     --on-secondary-container: #cbd5e1;
@@ -164,12 +164,12 @@
     color: var(--on-surface);
   }
 
-  aside {
+  aside:not(.workspace-sidebar) {
     background: var(--surface) !important;
     border-color: var(--outline-variant) !important;
   }
 
-  header {
+  header:not(.workspace-topbar) {
     background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
     border-color: var(--outline-variant) !important;
     backdrop-filter: blur(12px);
@@ -191,10 +191,10 @@
 
   .invoice-print-card .document-items-header,
   .invoice-print-card .document-items-header th {
-    background: #2563eb !important;
-    background-color: #2563eb !important;
+    background: #167fbd !important;
+    background-color: #167fbd !important;
     color: #ffffff !important;
-    border-color: #2563eb !important;
+    border-color: #167fbd !important;
   }
 
   #invoice-print-area .text-outline {
@@ -230,7 +230,7 @@
   #invoice-print-area .invoice-status-badge--pending {
     border-color: #93c5fd;
     background: #eff6ff;
-    color: #1d4ed8;
+    color: #11669b;
   }
 
   #invoice-print-area .invoice-status-badge--overdue {
@@ -260,39 +260,39 @@
   .bg-white,
   .bg-surface,
   .bg-surface-container-lowest {
-    background-color: var(--surface) !important;
+    background-color: var(--surface);
   }
 
   .bg-surface-container,
   .bg-surface-container-low {
-    background-color: var(--surface-container) !important;
+    background-color: var(--surface-container);
   }
 
   .bg-surface-container-high,
   .bg-surface-container-highest {
-    background-color: var(--surface-container-high) !important;
+    background-color: var(--surface-container-high);
   }
 
   .rounded-xl,
   .rounded-2xl,
   .rounded-3xl {
-    border-radius: 0.5rem !important;
+    border-radius: 0.5rem;
   }
 
   .rounded-lg {
-    border-radius: 0.375rem !important;
+    border-radius: 0.375rem;
   }
 
   main .bg-surface-container,
   main .bg-surface-container-low,
   main .bg-surface-container-high {
-    border-color: var(--outline-variant) !important;
+    border-color: var(--outline-variant);
   }
 
   .shadow-xs,
   .shadow-sm,
   .shadow-md {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .shadow-lg,
@@ -300,11 +300,11 @@
   .shadow-2xl {
     box-shadow:
       0 1px 2px rgba(15, 23, 42, 0.04),
-      0 14px 34px rgba(15, 23, 42, 0.08) !important;
+      0 14px 34px rgba(15, 23, 42, 0.08);
   }
 
   .shadow-inner {
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .border,
@@ -312,7 +312,7 @@
   .border-l,
   .border-t,
   .border-b {
-    border-color: var(--outline-variant) !important;
+    border-color: var(--outline-variant);
   }
 
   .animate-fade-in {
@@ -325,7 +325,7 @@
   }
 
   .animate-bounce {
-    animation: fadeIn 0.18s ease-out forwards !important;
+    animation: fadeIn 0.18s ease-out forwards;
   }
 
   main > div > header,
@@ -359,31 +359,31 @@
 
   main .border-dashed {
     background:
-      linear-gradient(135deg, color-mix(in srgb, var(--surface-container) 72%, transparent), var(--surface)) !important;
+      linear-gradient(135deg, color-mix(in srgb, var(--surface-container) 72%, transparent), var(--surface));
   }
 
   main [class*="shadow"] [class*="shadow"],
   main section [class*="bg-surface"],
   main .bg-white [class*="bg-surface"],
   main .bg-surface-container-lowest [class*="bg-surface"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   main section [class*="bg-surface"],
   main .bg-white [class*="bg-surface"],
   main .bg-surface-container-lowest [class*="bg-surface"] {
-    outline: none !important;
+    outline: none;
   }
 
   main section [class*="bg-surface"],
   main .bg-white [class*="bg-surface-container-low"],
   main .bg-surface-container-lowest [class*="bg-surface-container-low"] {
-    background-color: color-mix(in srgb, var(--surface-container) 76%, var(--surface) 24%) !important;
+    background-color: color-mix(in srgb, var(--surface-container) 76%, var(--surface) 24%);
   }
 
   main .bg-white > .bg-surface-container-low,
   main .bg-surface-container-lowest > .bg-surface-container-low {
-    border-color: color-mix(in srgb, var(--outline-variant) 76%, transparent) !important;
+    border-color: color-mix(in srgb, var(--outline-variant) 76%, transparent);
   }
 
   body.theme-frosted-dark main .shadow-sm,
@@ -393,7 +393,7 @@
   body.theme-frosted-dark main .shadow-2xl {
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.03),
-      0 12px 30px rgba(0, 0, 0, 0.22) !important;
+      0 12px 30px rgba(0, 0, 0, 0.22);
   }
 
   .tabular-nums,
@@ -737,8 +737,8 @@
 
   #invoice-print-area,
   .invoice-print-card {
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
+    --primary: #167fbd;
+    --primary-hover: #11669b;
     --secondary: #64748b;
     --on-surface: #0f172a;
     --outline: #cbd5e1;
@@ -749,7 +749,7 @@
     --surface-container-lowest: #ffffff;
     --surface-container-high: #e2e8f0;
     --surface-container-highest: #cbd5e1;
-    --primary-container: #2563eb;
+    --primary-container: #167fbd;
     --on-primary-container: #ffffff;
     --secondary-container: #eef2f7;
     --on-secondary-container: #334155;
@@ -853,8 +853,8 @@ body.pdf-export-active,
 body.pdf-export-active #invoice-print-area,
 body.pdf-export-active #quotation-print-area,
 body.pdf-export-active .invoice-print-card {
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary: #167fbd;
+  --primary-hover: #11669b;
   --secondary: #64748b;
   --on-surface: #0f172a;
   --outline: #cbd5e1;
@@ -865,7 +865,7 @@ body.pdf-export-active .invoice-print-card {
   --surface-container-lowest: #ffffff;
   --surface-container-high: #e2e8f0;
   --surface-container-highest: #cbd5e1;
-  --primary-container: #2563eb;
+  --primary-container: #167fbd;
   --on-primary-container: #ffffff;
   --secondary-container: #eef2f7;
   --on-secondary-container: #334155;
@@ -911,4 +911,234 @@ body.pdf-export-active #quotation-print-area img[alt="Payment QR code"] {
 body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
   max-width: 52mm !important;
   max-height: 52mm !important;
+}
+
+/* Workspace design system. Document exports retain their paper styles. */
+@media screen {
+  body:not(.pdf-export-active) {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-secondary: var(--secondary);
+    --color-on-surface: var(--on-surface);
+    --color-outline: var(--outline);
+    --color-outline-variant: var(--outline-variant);
+    --color-surface: var(--surface);
+    --color-surface-container: var(--surface-container);
+    --color-surface-container-low: var(--surface-container-low);
+    --color-surface-container-lowest: var(--surface-container-lowest);
+    --color-surface-container-high: var(--surface-container-high);
+    --color-surface-container-highest: var(--surface-container-highest);
+    --color-primary-container: var(--primary-container);
+    --color-on-primary-container: var(--on-primary-container);
+    --color-secondary-container: var(--secondary-container);
+    --color-on-secondary-container: var(--on-secondary-container);
+    --color-tertiary-container: var(--tertiary-container);
+    --color-on-tertiary-container: var(--on-tertiary-container);
+    --color-error-container: var(--error-container);
+    --color-on-error-container: var(--on-error-container);
+    --color-error: var(--error);
+    --primary: #167fbd;
+    --primary-hover: #11669b;
+    --primary-container: #167fbd;
+    --secondary: #71819a;
+    --on-surface: #23344f;
+    --outline: #94a5be;
+    --outline-variant: #e1e8f2;
+    --surface: #ffffff;
+    --surface-container: #f0f5fa;
+    --surface-container-low: #f5f7fb;
+    --surface-container-lowest: #ffffff;
+    --surface-container-high: #e8f0f8;
+    --surface-container-highest: #d6e3f1;
+    --secondary-container: #ebf3fa;
+    --on-secondary-container: #41658b;
+    --tertiary-container: #d9f2e6;
+    --on-tertiary-container: #21724c;
+    background: var(--surface-container-low);
+    -webkit-font-smoothing: antialiased;
+  }
+  body.theme-frosted-dark:not(.pdf-export-active) {
+    --primary: #67c8f1;
+    --primary-hover: #a0dff8;
+    --primary-container: #167fbd;
+    --secondary: #9badc7;
+    --on-surface: #e3ecf8;
+    --outline: #758fae;
+    --outline-variant: #2b4160;
+    --surface: #1a2c47;
+    --surface-container: #203654;
+    --surface-container-low: #102039;
+    --surface-container-lowest: #192c48;
+    --surface-container-high: #293f5f;
+    --surface-container-highest: #3b567a;
+    --secondary-container: #293f5f;
+    --on-secondary-container: #c7dbef;
+    --tertiary-container: #224c38;
+    --on-tertiary-container: #9adeb8;
+  }
+  .workspace-shell { background: var(--surface-container-low); }
+  .workspace-sidebar {
+    width: 240px;
+    background: #10264b !important;
+    border: 0 !important;
+    color: #e5effa;
+    z-index: 40;
+  }
+  .workspace-brand { height: 96px; padding: 0 25px; border-color: #ffffff12 !important; }
+  .workspace-brand > div:first-child { width: 38px; height: 38px; background: #98d9f4; color: #123b68; border-radius: 12px; }
+  .workspace-brand svg { color: #123b68; width: 21px; height: 21px; }
+  .workspace-brand .text-on-surface { color: #f0f6ff; font-size: 17px; letter-spacing: -.5px; }
+  .workspace-brand .text-secondary { color: #91a8cb; font-size: 10px; margin-top: 6px; font-weight: 400; }
+  .workspace-nav { padding: 25px 14px; }
+  .nav-caption { color: #829bc2; text-transform: uppercase; letter-spacing: 1.7px; font-size: 9px; font-weight: 600; padding: 0 13px 18px; }
+  .workspace-nav-item { min-height: 45px; margin-bottom: 5px; padding: 11px 14px; border-radius: 9px; font-size: 12px; font-weight: 500; color: #adbed9; }
+  .workspace-nav-item svg { color: #91a9cd; width: 17px; height: 17px; stroke-width: 1.7; }
+  .workspace-nav-item:hover { background: #ffffff09; color: white; }
+  .workspace-nav-item[aria-current="page"] { background: #1d4674; color: #d5efff; box-shadow: inset 3px 0 #75cef3; }
+  .workspace-nav-item[aria-current="page"] svg { color: #75cef3; }
+  .workspace-profile { margin: 12px; padding: 16px 6px; background: transparent !important; border-color: #ffffff14 !important; }
+  .workspace-profile .text-on-surface { color: #e9f2ff; }
+  .workspace-profile .text-secondary { color: #92aaca; }
+  .workspace-profile > div:first-child { border-radius: 12px; background: #2b4973; color: #cde8fb; }
+  .workspace-topbar { min-height: 78px; height: 78px; padding: 0 32px; background: var(--surface) !important; backdrop-filter: none; box-shadow: none; }
+  .workspace-breadcrumb > div:first-child { border: 0; border-radius: 9px; background: var(--surface-container); }
+  .workspace-breadcrumb .font-bold { font-size: 12px; font-weight: 600; }
+  .workspace-breadcrumb .text-xs { font-size: 10px; margin-top: 4px; }
+  .workspace-topbar button { font-size: 11px; }
+  .workspace-topbar select { border: none; font-size: 11px; }
+  .workspace-topbar > div:last-child { gap: 16px; }
+  .workspace-topbar > div:last-child > span { font-size: 9px; font-weight: 500; padding: 6px 9px; background: var(--surface-container); border: none; color: var(--secondary); }
+  .workspace-content { padding: 32px 36px 60px; max-width: 1680px; margin-inline: auto; }
+  .workspace-content > .page-view { gap: 24px; }
+  .workspace-content > .page-view > div:first-child { margin-bottom: 0 !important; padding-bottom: 4px; }
+  .page-view > div:first-child h2 { font-size: 27px; line-height: 1.3; font-weight: 650; letter-spacing: -1px; color: var(--on-surface); }
+  .page-view > div:first-child p { font-size: 12px; line-height: 1.7; margin-top: 7px; color: var(--secondary); }
+  .page-view > div:first-child > button { font-size: 11px; padding: 11px 17px; border-radius: 9px; box-shadow: none; }
+  .page-view > div:first-child > button svg { width: 15px; height: 15px; }
+  .page-view :is(.bg-white,.bg-surface-container-lowest):not(.invoice-print-card):not(.invoice-print-card *) {
+    border-radius: 14px;
+    border-color: var(--outline-variant);
+    box-shadow: 0 2px 3px #20392b02;
+  }
+  .page-view :is(input,select,textarea):not(.invoice-print-card *) { border-radius: 8px; font-size: 12px; transition: border-color .15s, box-shadow .15s; }
+  .page-view input:not([type="checkbox"]):not([type="radio"]):not(.invoice-print-card *) { min-height: 37px; }
+  .page-view textarea { line-height: 1.7; }
+  .page-view button:not(.invoice-print-card *) { letter-spacing: 0; }
+  .page-view button:focus-visible, .workspace-shell button:focus-visible, .auth-card button:focus-visible { outline: 3px solid #58b7e5; outline-offset: 3px; }
+  .page-view .data-table-card { border-radius: 14px; }
+  .page-view table:not(.invoice-print-card table) th { background: var(--surface-container) !important; padding-block: 13px !important; font-size: 9px !important; letter-spacing: .7px !important; font-weight: 600; }
+  .page-view table:not(.invoice-print-card table) td { padding-block: 17px !important; font-size: 12px; }
+  .page-view table:not(.invoice-print-card table) tr { border-color: var(--outline-variant); transition: background .15s; }
+  .page-view table:not(.invoice-print-card table) tbody tr:hover { background: var(--surface-container) !important; }
+  .page-view table:not(.invoice-print-card table) td .font-mono { font-size: 11px; letter-spacing: -.3px; }
+  .metric-grid { gap: 16px !important; margin-bottom: 0 !important; }
+  .metric-grid > div { padding: 22px !important; min-height: 170px !important; position: relative; }
+  .metric-grid > div > div:first-child { margin-bottom: 18px; }
+  .metric-grid > div > div:first-child > div { padding: 9px; border-radius: 10px; }
+  .metric-grid svg { width: 17px; height: 17px; stroke-width: 1.6; }
+  .metric-grid p { font-size: 11px; margin-bottom: 9px; }
+  .metric-grid h3 { font-size: 27px; font-weight: 600; letter-spacing: -1px; }
+  .metric-grid > div:first-child { background: #173e6b !important; border-color: #173e6b; }
+  .metric-grid > div:first-child p { color: #a4c7e6; }
+  .metric-grid > div:first-child h3 { color: #f2f8ff; }
+  .metric-grid > div:first-child > div > div { background: #ffffff10 !important; color: #9eddf9; }
+  .metric-grid > div:last-child { background: var(--surface-container-lowest) !important; border-color: var(--outline-variant); }
+  .dashboard-charts { gap: 16px !important; margin-bottom: 0 !important; }
+  .dashboard-charts > div { padding: 24px !important; }
+  .dashboard-charts h4 { font-size: 13px; font-weight: 600; }
+  .dashboard-charts p { font-size: 11px; }
+  .page-view .page-empty-state { padding: 56px 24px !important; border-style: solid; background: var(--surface-container-lowest) !important; }
+  .page-view .page-empty-state h3 { font-size: 19px; letter-spacing: -.5px; }
+  .page-view .page-empty-state p { font-size: 12px; max-width: 350px; }
+  .page-view section { scroll-margin-top: 100px; }
+  .page-view section h3 { letter-spacing: -.3px; }
+  .auth-screen { background: #edf3fa !important; position: relative; }
+  .auth-card { max-width: 430px; padding: 36px !important; border-radius: 22px !important; box-shadow: 0 24px 80px #193f2d10 !important; border: 1px solid #dce6f1; }
+  .auth-card h1 { font-size: 23px; letter-spacing: -.7px; }
+  .auth-card > div:first-child { padding-bottom: 10px; }
+  .auth-card > div:nth-child(2) { border: 0; padding: 14px; background: var(--surface-container); border-radius: 10px; }
+  .auth-card input { border-radius: 10px; min-height: 46px; font-size: 13px; }
+  .auth-card > button { min-height: 46px; border-radius: 10px; color: white; }
+  body.theme-frosted-dark .auth-screen { background: #10203a !important; }
+  body.theme-frosted-dark .auth-card { border-color: var(--outline-variant); }
+  @media (max-width: 1200px) {
+    .workspace-content { padding: 26px 24px 48px; }
+    .workspace-sidebar { width: 215px; }
+    .workspace-brand { padding-inline: 18px; }
+    .metric-grid > div { padding: 17px !important; }
+    .metric-grid h3 { font-size: 23px; }
+  }
+  @media (max-width: 767px) {
+    .workspace-content { padding: 22px 16px 40px; }
+    .workspace-topbar { height: 66px; min-height: 66px; padding: 0 16px; }
+    .workspace-topbar > div:last-child { gap: 8px; }
+    .workspace-topbar > div:last-child > button { padding: 9px; font-size: 10px; }
+    .workspace-breadcrumb .font-bold { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .page-view > div:first-child h2 { font-size: 24px; }
+    .page-view > div:first-child p { font-size: 11px; }
+    .workspace-content > .page-view { gap: 18px; }
+    .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px !important; }
+    .metric-grid > div { min-height: 145px !important; padding: 16px !important; }
+    .metric-grid h3 { font-size: 22px; }
+    .metric-grid > div > div:first-child { margin-bottom: 13px; }
+    .metric-grid > div > div:first-child > span { font-size: 7px; padding: 4px; }
+    .dashboard-charts > div { padding: 18px !important; }
+    .auth-card { padding: 26px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .page-view table:has(td[colspan]) { min-width: 0; width: 100%; }
+  .page-view table:has(td[colspan]) thead { display: none; }
+  .page-view table td[colspan] { white-space: normal; padding: 28px 18px !important; }
+}
+
+@media screen {
+  .document-editor > div:first-child { flex-direction: column; align-items: stretch; gap: 16px; }
+  .document-editor > div:first-child > div:last-child { gap: 8px; }
+  .document-editor > div:first-child > div:last-child button { padding: 10px 15px; font-size: 11px; }
+  body.theme-frosted-dark .workspace-shell .bg-primary.text-white:not(.workspace-nav-item) { color: #112f52; }
+}
+
+@media screen {
+  .workspace-nav { padding: 24px 12px; }
+  .workspace-nav-item {
+    position: relative;
+    min-height: 43px;
+    padding: 11px 15px;
+    margin-bottom: 7px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #a9bad3;
+    background: transparent;
+    box-shadow: none;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .workspace-nav-item svg { width: 17px; height: 17px; color: #839dbc; }
+  .workspace-nav-item:hover { background: #ffffff08; color: #f0f7ff; border-color: #ffffff0a; }
+  .workspace-nav-item[aria-current="page"] {
+    background: #eef7ff;
+    color: #153f6c;
+    border-color: #d9edff;
+    box-shadow: 0 2px 6px #03152b18;
+    font-weight: 650;
+  }
+  .workspace-nav-item[aria-current="page"] svg { color: #167fbd; }
+  .workspace-nav-item[aria-current="page"]::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #167fbd;
+  }
+  body.theme-frosted-dark .workspace-nav-item[aria-current="page"] { color: #153f6c; }
+}
+
+/* Breathing room after document line items, including print and PDF. */
+.invoice-print-card .document-after-items {
+  padding-top: 1.75rem !important;
 }

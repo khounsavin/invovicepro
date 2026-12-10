@@ -108,7 +108,7 @@ export default function InvoicesView({
   const activeInvoice = activeDropdown ? filteredInvoices.find(inv => inv.id === activeDropdown) : null;
 
   return (
-    <div className="space-y-lg animate-fade-in">
+    <div className="page-view space-y-lg animate-fade-in">
       {/* Top Banner and Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>

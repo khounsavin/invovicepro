@@ -9,3 +9,7 @@ export const formatDisplayDate = (value?: string | null, fallback = '') => {
   const monthName = MONTH_NAMES[Number(month) - 1];
   return monthName ? `${day}-${monthName}-${year}` : fallback || value;
 };
+
+/** Calendar date in the user's local timezone. */
+export const getLocalDate = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

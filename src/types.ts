@@ -11,6 +11,7 @@ export interface LineItem {
 }
 
 export interface Invoice {
+  sourceQuotationId?: string;
   id: string;
   clientName: string;
   clientEmail: string;
@@ -23,6 +24,7 @@ export interface Invoice {
   items: LineItem[];
   notes: string;
   terms: string;
+  showTax?: boolean;
   taxRate: number;
   taxAmount: number;
   discount: number;
@@ -41,6 +43,7 @@ export interface Quotation {
   items: LineItem[];
   notes: string;
   terms: string;
+  showTax?: boolean;
   taxRate: number;
   taxAmount: number;
   discount: number;
@@ -65,6 +68,7 @@ export interface Product {
   sku: string;
   category: string;
   unitPrice: number;
+  trackInventory?: boolean;
   stockQuantity: number;
   lowStockThreshold: number;
   status: ProductStatus;

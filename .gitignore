@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+.recovery/
+private-imports/
+
+/src/cadsolution-import.json
+
+.vercel/

@@ -21,7 +21,7 @@ import {
   Trash2,
   Upload
 } from 'lucide-react';
-import { WorkspaceSettings, Invoice, Client, Product } from '../types';
+import { WorkspaceSettings, Invoice, Client, Product, Quotation } from '../types';
 import {
   CURRENCY_OPTIONS,
   getCurrencyDescription,
@@ -38,6 +38,8 @@ interface SettingsViewProps {
   settings: WorkspaceSettings;
   onSaveSettings: (settings: WorkspaceSettings) => void;
   invoices: Invoice[];
+  quotations: Quotation[];
+  onSaveQuotations: (quotations: Quotation[]) => void;
   clients: Client[];
   products: Product[];
   onSaveInvoices: (invoices: Invoice[]) => void;
@@ -163,6 +165,8 @@ export default function SettingsView({
   clients,
   products,
   onSaveInvoices,
+  quotations,
+  onSaveQuotations,
   onSaveClients,
   onSaveProducts,
   onChangePassword
@@ -234,6 +238,8 @@ export default function SettingsView({
       version: 1,
       timestamp: new Date().toISOString(),
       invoices,
+      quotations,
+      legacyArchive: JSON.parse(localStorage.getItem("invoice_pro_legacy_archive") || "null"),
       clients,
       products,
       settings: {
@@ -294,7 +300,7 @@ export default function SettingsView({
           return;
         }
 
-        const hasKeys = 'settings' in json || 'invoices' in json || 'clients' in json || 'products' in json;
+        const hasKeys = 'settings' in json || 'invoices' in json || 'clients' in json || 'products' in json || 'quotations' in json;
         if (!hasKeys) {
           setImportError('File does not contain valid ledger backup data.');
           return;
@@ -316,6 +322,8 @@ export default function SettingsView({
 
     const data = pendingImportData;
 
+    if (Array.isArray(data.quotations)) onSaveQuotations(data.quotations);
+    if (data.legacyArchive) localStorage.setItem("invoice_pro_legacy_archive", JSON.stringify(data.legacyArchive));
     if (Array.isArray(data.invoices)) {
       onSaveInvoices(data.invoices);
     }
@@ -601,7 +609,7 @@ export default function SettingsView({
   ];
 
   return (
-    <div className="space-y-lg animate-fade-in font-sans">
+    <div className="page-view space-y-lg animate-fade-in font-sans">
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-lg">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-semibold text-secondary mb-md">
@@ -614,47 +622,7 @@ export default function SettingsView({
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-sm">
-          {saveSuccess && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-tertiary-container/30 text-on-tertiary-container text-xs font-bold border border-tertiary-container/40">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Saved
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            className="inline-flex items-center justify-center gap-2 bg-primary text-white font-sans font-semibold text-sm px-lg py-2.5 rounded-lg shadow-sm hover:opacity-95 transition-all"
-          >
-            <Save className="w-4 h-4" />
-            Save Settings
-          </button>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-lg">
-        <div className="bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm">
-          <span className="text-xs text-secondary font-bold uppercase block mb-1">Primary Currency</span>
-          <strong className="text-xl font-display text-on-surface">{selectedCurrency.code}</strong>
-          <p className="text-xs text-secondary mt-1">{selectedCurrency.name}</p>
-        </div>
-        <div className="bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm">
-          <span className="text-xs text-secondary font-bold uppercase block mb-1">Next Documents</span>
-          <strong className="text-xl font-display text-on-surface font-mono">{nextInvoicePreview}</strong>
-          <p className="text-xs text-secondary mt-1 font-mono">{nextQuotationPreview}</p>
-        </div>
-        <div className="bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm">
-          <span className="text-xs text-secondary font-bold uppercase block mb-1">Ledger Defaults</span>
-          <strong className="text-xl font-display text-on-surface">{defaultTaxRate || 0}%</strong>
-          <p className="text-xs text-secondary mt-1">Default tax rate</p>
-        </div>
-        <div className="bg-surface-container-lowest p-lg rounded-2xl border border-outline-variant shadow-sm">
-          <span className="text-xs text-secondary font-bold uppercase block mb-1">Security</span>
-          <strong className={`text-xl font-display ${twoFactorEnabled ? 'text-on-tertiary-container' : 'text-on-surface'}`}>
-            {twoFactorEnabled ? 'Protected' : 'Standard'}
-          </strong>
-          <p className="text-xs text-secondary mt-1">Administrator access mode</p>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
@@ -714,6 +682,22 @@ export default function SettingsView({
               </div>
             </div>
           </div>
+        <div className="flex flex-col gap-sm">
+          {saveSuccess && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-tertiary-container/30 text-on-tertiary-container text-xs font-bold border border-tertiary-container/40">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Saved
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white font-sans font-semibold text-sm px-lg py-2.5 rounded-lg shadow-sm hover:opacity-95 transition-all"
+          >
+            <Save className="w-4 h-4" />
+            Save Settings
+          </button>
+        </div>
         </aside>
 
         <div className="lg:col-span-9 space-y-lg">
@@ -819,8 +803,8 @@ export default function SettingsView({
                   <FieldLabel>Application Theme</FieldLabel>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-sm">
                     {[
-                      { value: 'frosted-light', label: 'Frost Glass' },
-                      { value: 'frosted-dark', label: 'Aurora Dusk' }
+                      { value: 'frosted-light', label: 'Light' },
+                      { value: 'frosted-dark', label: 'Dark' }
                     ].map((item) => (
                       <button
                         key={item.value}
