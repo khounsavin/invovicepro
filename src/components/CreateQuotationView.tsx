@@ -422,7 +422,7 @@ export default function CreateQuotationView({
 
             <div className="text-right space-y-1">
               <h1 className="quotation-document-title font-display text-3xl font-extrabold text-primary tracking-tight">QUOTATION</h1>
-              <p className="font-mono font-bold text-primary">{quotationNumber}</p>
+              <p className="font-mono font-bold text-black">{quotationNumber}</p>
               <p className="text-xs text-secondary">
                 Quote Date: <span className="font-semibold text-on-surface">{formatDisplayDate(quoteDate)}</span>
               </p>
