@@ -74,6 +74,7 @@ export interface Product {
   status: ProductStatus;
   description?: string;
   icon?: string;
+  imageUrl?: string;
 }
 
 export interface WorkspaceSettings {

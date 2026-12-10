@@ -1,5 +1,5 @@
 import { loadCategories, saveCategories } from '../initialData';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { 
   Search, 
   Plus, 
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Product, ProductStatus, WorkspaceSettings } from '../types';
 import { formatCurrency, getCurrencyCode } from '../utils/currency';
+import { prepareProductImage } from '../utils/productImage';
 
 
 const normalizeCategoryName = (name: string) => name.trim().replace(/\s+/g, ' ');
@@ -59,6 +60,10 @@ export default function ProductsView({
   const [newProductStock, setNewProductStock] = useState('0');
   const [newProductLowStockThreshold, setNewProductLowStockThreshold] = useState('5');
   const [newProductDesc, setNewProductDesc] = useState('');
+  const [productImage, setProductImage] = useState('');
+  const [imageError, setImageError] = useState('');
+  const [imageProcessing, setImageProcessing] = useState(false);
+  const imageRequest = useRef(0);
   const [showStockAlerts, setShowStockAlerts] = useState(false);
 
   const categories = ['All Categories', ...categoryOptions];
@@ -88,6 +93,10 @@ export default function ProductsView({
   };
 
   const resetProductForm = () => {
+    imageRequest.current++;
+    setProductImage('');
+    setImageError('');
+    setImageProcessing(false);
     setNewProductName('');
     setNewProductSku('');
     setNewProductCategory(categoryOptions[0] || 'Uncategorized');
@@ -104,6 +113,10 @@ export default function ProductsView({
   };
 
   const openEditProductForm = (product: Product) => {
+    imageRequest.current++;
+    setProductImage(product.imageUrl || '');
+    setImageError('');
+    setImageProcessing(false);
     setEditingProduct(product);
     setNewProductName(product.name);
     setNewProductSku(product.sku);
@@ -118,6 +131,23 @@ export default function ProductsView({
   const closeProductForm = () => {
     setShowAddForm(false);
     resetProductForm();
+  };
+
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const request = ++imageRequest.current;
+    setImageProcessing(true);
+    setImageError('');
+    try {
+      const image = await prepareProductImage(file);
+      if (request === imageRequest.current) setProductImage(image);
+    } catch (error) {
+      if (request === imageRequest.current) setImageError(error instanceof Error ? error.message : 'Could not upload image.');
+    } finally {
+      if (request === imageRequest.current) setImageProcessing(false);
+    }
   };
 
   const openAddCategoryForm = () => {
@@ -215,6 +245,7 @@ export default function ProductsView({
 
   const handleProductSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (imageProcessing) return;
     if (!newProductName || !newProductSku || !newProductPrice) return;
 
     const stockQuantity = Math.max(0, parseInt(newProductStock, 10) || 0);
@@ -228,6 +259,7 @@ export default function ProductsView({
       lowStockThreshold,
       status: stockQuantity <= 0 ? 'Out of Stock' as ProductStatus : stockQuantity <= lowStockThreshold ? 'Low Stock' as ProductStatus : 'In Stock' as ProductStatus,
       description: newProductDesc,
+      imageUrl: productImage || undefined,
       icon: getIconIdForCategory(newProductCategory)
     };
 
@@ -407,7 +439,7 @@ export default function ProductsView({
                           <td className="px-lg py-3.5 product-service-cell">
                             <div className="flex items-center gap-3">
                               <div className={`h-10 w-10 ${getBgForCategory(p.category)} rounded-lg flex items-center justify-center`}>
-                                {getIconForCategory(p.category)}
+                                {p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="w-full h-full rounded-lg object-contain bg-white" loading="lazy" /> : getIconForCategory(p.category)}
                               </div>
                               <div className="min-w-0">
                                 <div className="font-semibold text-primary font-sans text-sm whitespace-nowrap">{p.name}</div>
@@ -613,7 +645,7 @@ export default function ProductsView({
               {catalogHighlights.map(product => (
                 <div key={product.id} className="flex gap-2.5 items-center">
                   <div className="h-9 w-9 bg-surface-container-high rounded border border-outline-variant flex items-center justify-center text-primary">
-                    {getIconForCategory(product.category)}
+                    {product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="w-full h-full rounded object-contain bg-white" loading="lazy" /> : getIconForCategory(product.category)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-on-surface truncate">{product.name}</div>
@@ -681,6 +713,21 @@ export default function ProductsView({
 
             <form onSubmit={handleProductSubmit} className="product-form-body p-lg space-y-md overflow-y-auto">
               <div className="grid grid-cols-2 gap-md">
+                <div className="col-span-2 rounded-xl border border-outline-variant p-3 space-y-2">
+                  <label htmlFor="product-image" className="block text-xs font-bold text-secondary uppercase tracking-wider">Product image</label>
+                  <div className="flex items-center gap-3">
+                    <div className="w-16 h-16 shrink-0 rounded-lg border border-outline-variant bg-surface-container-low flex items-center justify-center overflow-hidden">
+                      {productImage ? <img src={productImage} alt="Product image preview" className="w-full h-full object-contain bg-white" /> : <Package className="w-6 h-6 text-outline" />}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <input id="product-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} className="block w-full min-w-0 text-xs text-secondary file:mr-2 file:rounded-lg file:border-0 file:bg-secondary-container file:px-3 file:py-2 file:font-semibold file:text-primary" />
+                      {productImage && <button type="button" onClick={() => { imageRequest.current++; setProductImage(''); setImageError(''); setImageProcessing(false); }} className="text-xs font-semibold text-error">Remove image</button>}
+                    </div>
+                  </div>
+                  <p className="text-xs text-secondary">JPG, PNG, or WebP, up to 10 MB. Images are resized automatically.</p>
+                  {imageProcessing && <p role="status" className="text-xs text-primary">Preparing image...</p>}
+                  {imageError && <p role="alert" className="text-xs text-error">{imageError}</p>}
+                </div>
                 <div className="col-span-2">
                   <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1">Product Name *</label>
                   <input 
@@ -778,8 +825,9 @@ export default function ProductsView({
                   Cancel
                 </button>
                 <button 
-                  type="submit" 
-                  className="px-lg py-2 bg-primary-container text-white rounded-lg hover:opacity-95 transition-all text-sm font-semibold shadow-md"
+                  type="submit"
+                  disabled={imageProcessing}
+                  className="px-lg py-2 bg-primary-container text-white rounded-lg hover:opacity-95 transition-all text-sm font-semibold shadow-md disabled:opacity-50"
                 >
                   {editingProduct ? 'Save Changes' : 'Register Product'}
                 </button>
