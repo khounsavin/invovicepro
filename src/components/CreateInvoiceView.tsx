@@ -653,7 +653,7 @@ Billing & Accounts Dept`;
             </div>
             <div className="text-right">
               <h2 className="text-2xl font-bold font-display text-primary mb-1">INVOICE</h2>
-              <span className="invoice-reference text-xl font-bold font-mono text-secondary block">{invoiceNumber}</span>
+              <span className="invoice-reference text-lg font-bold font-mono text-secondary block">{invoiceNumber}</span>
             </div>
           </div>
 
