@@ -8,3 +8,7 @@ src/cadsolution-import.json
 *.log
 *.sql
 .git
+
+tmp
+output
+assets

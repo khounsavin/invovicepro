@@ -1,7 +1,4 @@
 import { WorkspaceSettings } from '../types';
-import html2canvas from 'html2canvas-pro';
-import { jsPDF } from 'jspdf';
-import pdfStyles from '../index.css?inline';
 
 type PdfMargin = [number, number, number, number];
 
@@ -50,6 +47,11 @@ export const createPdfBlob = async ({ elementId, filename, margin = [0, 0, 0, 0]
     throw new Error('Preview is not ready yet.');
   }
 
+  const [{ default: html2canvas }, { jsPDF }, { default: pdfStyles }] = await Promise.all([
+    import('html2canvas-pro'),
+    import('jspdf'),
+    import('../index.css?inline')
+  ]);
   await waitForPdfAssets(element);
   const canvas = await html2canvas(element, {
     scale: 2,

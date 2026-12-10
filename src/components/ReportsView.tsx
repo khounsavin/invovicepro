@@ -12,8 +12,6 @@ import { Invoice, Client, WorkspaceSettings } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { getClientGradient } from '../utils/avatar';
 import { normalizeCurrencyValue } from '../utils/currency';
-import { jsPDF } from 'jspdf';
-import writeXlsxFile from 'write-excel-file/browser';
 import type { SheetData } from 'write-excel-file/browser';
 
 interface ReportsViewProps {
@@ -146,11 +144,13 @@ export default function ReportsView({ invoices, clients, settings }: ReportsView
       const csv = [headers, ...exportRows.map(row => Object.values(row))].map(row => row.map(escape).join(',')).join('\r\n');
       downloadBlob(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }), `${baseName}.csv`);
     } else if (format === 'EXCEL') {
+      const { default: writeXlsxFile } = await import('write-excel-file/browser');
       const headerStyle = { fontWeight: 'bold' as const, backgroundColor: '#2563EB', color: '#FFFFFF' };
       const header = ['Invoice', 'Issue Date', 'Due Date', 'Client', 'Status', 'Currency', 'Subtotal', 'Tax', 'Discount', 'Total'].map(value => ({ value, ...headerStyle }));
       const rows = exportRows.map(row => [row.invoice, row.issueDate, row.dueDate, row.client, row.status, row.currency, row.subtotal, row.tax, row.discount, row.total].map(value => ({ value })));
       await writeXlsxFile([header, ...rows] as SheetData, { sheet: 'Invoices' }).toFile(`${baseName}.xlsx`);
     } else {
+      const { jsPDF } = await import('jspdf');
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
       pdf.setFontSize(18);
       pdf.text('Invoice Report', 14, 18);

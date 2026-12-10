@@ -13,3 +13,7 @@ private-imports/
 /src/cadsolution-import.json
 
 .vercel/
+
+# Local validation artifacts
+tmp/
+output/

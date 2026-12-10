@@ -1,6 +1,6 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState, lazy } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import App from '../App';
+const App = lazy(() => import('../App'));
 import CloudAuth from './CloudAuth';
 import WorkspaceMigration from './WorkspaceMigration';
 import { cloudConfigured, cloudConfigurationError, supabase } from './client';

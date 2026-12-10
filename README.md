@@ -22,7 +22,7 @@ Before switching, export a JSON backup from the browser where your current recor
 
 The first cloud sign-in offers three options:
 
-- **Import This Browser?s Data**: copies existing local records, settings, logo, product categories and archive to the account. It requires the previous local password and local authenticator code when configured.
+- **Import This Browser's Data**: copies existing local records, settings, logo, product categories and archive to the account. It requires the previous local password and local authenticator code when configured.
 - **Import an exported JSON backup**: choose your saved backup file.
 - **Start with an Empty Workspace**: initializes a new blank workspace.
 
@@ -72,3 +72,19 @@ Supabase verifies cloud identities and stores credentials. PostgreSQL enforces a
 Cloud password recovery sends a reset link to the account email. Authenticator verification is still required when enabled. Existing local recovery codes apply only to local development accounts.
 
 Telegram credentials entered in Settings are stored with the protected workspace. Do not configure bot tokens or private API keys as `VITE_*` variables; these would be exposed in public JavaScript.
+
+## Production workflow
+
+Pushes to `main` automatically deploy to the linked Vercel project, `invovicepro`.
+Vercel runs `npm ci` followed by `npm run check` (TypeScript, auth recovery tests,
+cloud sync tests, and the production build). A failed check prevents publication.
+Other branches receive preview deployments through the Git integration.
+GitHub Actions runs the same checks on pull requests and pushes to `main`.
+No Vercel token is stored in this repository or required by the workflow.
+
+Use `npm run check` before pushing. Production exports load PDF and spreadsheet
+libraries only when needed. Local validation artifacts, private recovery files,
+and environment files are excluded from Git and deployment uploads.
+
+Workspace deletion is not implemented; the previous simulated deletion control
+has been removed. Export backups from Settings before making data changes.

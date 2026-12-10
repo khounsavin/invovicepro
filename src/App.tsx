@@ -1,7 +1,7 @@
 import { getLocalDate } from './utils/date';
 import { readRoute, pagePath, documentPath, ViewType } from './utils/routes';
 import { quotationToInvoice } from './utils/quotation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { 
   LayoutDashboard, 
   Receipt, 
@@ -38,10 +38,10 @@ import InvoicesView from './components/InvoicesView';
 import QuotationsView from './components/QuotationsView';
 import ClientsView from './components/ClientsView';
 import ProductsView from './components/ProductsView';
-import ReportsView from './components/ReportsView';
-import SettingsView from './components/SettingsView';
-import CreateInvoiceView from './components/CreateInvoiceView';
-import CreateQuotationView from './components/CreateQuotationView';
+const ReportsView = lazy(() => import('./components/ReportsView'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
+const CreateInvoiceView = lazy(() => import('./components/CreateInvoiceView'));
+const CreateQuotationView = lazy(() => import('./components/CreateQuotationView'));
 import ConfirmModal from './components/ConfirmModal';
 import AuthView from './components/AuthView';
 import { getCurrencyLocale, normalizeCurrencyValue } from './utils/currency';
@@ -541,6 +541,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
 
         {/* 3. Main Dashboard View Router */}
         <main className="workspace-content flex-1 p-3 md:p-4 lg:p-5 w-full pb-12">
+          <Suspense fallback={<div role="status" className="p-6 text-sm text-secondary">Loading page...</div>}>
           {currentView === 'Dashboard' && (
             <DashboardView 
               invoices={invoices}
@@ -665,6 +666,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
               }}
             />
           )}
+          </Suspense>
         </main>
       </div>
 

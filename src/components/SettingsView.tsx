@@ -22,7 +22,6 @@ import {
   Send,
   Settings,
   ShieldCheck,
-  Trash2,
   Upload
 } from 'lucide-react';
 import { WorkspaceSettings, Invoice, Client, Product, Quotation } from '../types';
@@ -52,7 +51,7 @@ interface SettingsViewProps {
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
 }
 
-type SettingsSectionId = 'identity' | 'billing' | 'numbering' | 'security' | 'backups' | 'danger';
+type SettingsSectionId = 'identity' | 'billing' | 'numbering' | 'security' | 'backups';
 type AppTheme = NonNullable<WorkspaceSettings['theme']>;
 
 const normalizeTheme = (theme: unknown): AppTheme => {
@@ -213,7 +212,6 @@ export default function SettingsView({
   const [adminDisplayName, setAdminDisplayName] = useState(settings.adminDisplayName || 'Alex Peterson');
   const [adminRole, setAdminRole] = useState(settings.adminRole || 'Workspace Admin');
 
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -600,18 +598,12 @@ export default function SettingsView({
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleConfirmDeleteWorkspace = () => {
-    setShowDeleteConfirm(false);
-    alert('Simulation: Workspace deletion request sent to administrative console.');
-  };
-
   const sectionLinks: Array<{ id: SettingsSectionId; label: string; meta: string; icon: React.ReactNode }> = [
     { id: 'identity', label: 'Identity', meta: companyName || 'Workspace', icon: <Building2 className="w-4 h-4" /> },
     { id: 'billing', label: 'Billing Defaults', meta: `${defaultTaxRate || 0}% tax`, icon: <CreditCard className="w-4 h-4" /> },
     { id: 'numbering', label: 'Document Numbering', meta: `${nextInvoicePreview} / ${nextQuotationPreview}`, icon: <ReceiptText className="w-4 h-4" /> },
     { id: 'security', label: 'Security', meta: twoFactorEnabled ? '2FA enabled' : '2FA disabled', icon: <ShieldCheck className="w-4 h-4" /> },
     { id: 'backups', label: 'Backups', meta: `${invoices.length + clients.length + products.length} records`, icon: <Database className="w-4 h-4" /> },
-    { id: 'danger', label: 'Danger Zone', meta: 'Permanent actions', icon: <AlertTriangle className="w-4 h-4" /> }
   ];
 
   return (
@@ -1319,40 +1311,11 @@ export default function SettingsView({
             )}
           </SettingCard>
 
-          <SettingCard
-            id="danger"
-            icon={<AlertTriangle className="w-5 h-5" />}
-            title="Danger Zone"
-            description="Permanently delete this workspace and all associated data."
-            tone="danger"
-          >
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-md">
-              <p className="font-sans text-body-sm text-on-error-container leading-relaxed md:flex-1 md:min-w-[22rem] max-w-3xl">
-                This action cannot be undone and removes invoices, client accounts, products, and saved preferences.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(true)}
-                className="inline-flex shrink-0 items-center justify-center gap-2 bg-error text-white font-sans font-bold text-xs px-lg py-2.5 rounded-lg hover:opacity-90 transition-opacity shadow-sm"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete Workspace
-              </button>
-            </div>
-          </SettingCard>
+
         </div>
       </div>
 
-      <ConfirmModal
-        isOpen={showDeleteConfirm}
-        title="Delete Workspace"
-        message="CRITICAL: Are you sure you want to delete this workspace? This deletes all transaction histories, billing records, client accounts, and configuration profiles permanently. This action cannot be undone."
-        confirmLabel="Delete Workspace"
-        cancelLabel="Cancel"
-        onConfirm={handleConfirmDeleteWorkspace}
-        onCancel={() => setShowDeleteConfirm(false)}
-        isDestructive={true}
-      />
+
 
       <ConfirmModal
         isOpen={showImportConfirm}
