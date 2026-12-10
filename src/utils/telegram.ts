@@ -1,6 +1,7 @@
 import { WorkspaceSettings } from '../types';
 import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
+import pdfStyles from '../index.css?inline';
 
 type PdfMargin = [number, number, number, number];
 
@@ -18,7 +19,7 @@ interface TelegramOptions {
 }
 
 const waitForPdfAssets = async (element: HTMLElement) => {
-  await document.fonts?.ready;
+  await element.ownerDocument.fonts?.ready;
 
   const pendingImages = Array.from(element.querySelectorAll('img'))
     .filter(image => !image.complete)
@@ -49,50 +50,61 @@ export const createPdfBlob = async ({ elementId, filename, margin = [0, 0, 0, 0]
     throw new Error('Preview is not ready yet.');
   }
 
-  document.body.classList.add('pdf-export-active');
-  try {
-    await waitForPdfAssets(element);
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      backgroundColor: '#ffffff'
-    });
-
-    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-    const [marginTop, marginRight, marginBottom, marginLeft] = margin;
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const printableWidth = pageWidth - marginLeft - marginRight;
-    const printableHeight = pageHeight - marginTop - marginBottom;
-    const widthScale = printableWidth / canvas.width;
-    const heightScale = printableHeight / canvas.height;
-    const pdfScale = Math.min(widthScale, heightScale);
-    const imageWidth = canvas.width * pdfScale;
-    const imageHeight = canvas.height * pdfScale;
-    const imageX = marginLeft + (printableWidth - imageWidth) / 2;
-    const imageY = marginTop + (printableHeight - imageHeight) / 2;
-    const imageData = canvas.toDataURL('image/png');
-
-    pdf.addImage(
-      imageData,
-      'PNG',
-      imageX,
-      imageY,
-      imageWidth,
-      imageHeight,
-      undefined,
-      'MEDIUM'
-    );
-
-    const blob = pdf.output('blob');
-    if (!(blob instanceof Blob) || blob.size === 0) {
-      throw new Error('The generated PDF was empty. Please try again.');
+  await waitForPdfAssets(element);
+  const canvas = await html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    backgroundColor: '#ffffff',
+    // Render paper at a desktop viewport, independently of the phone preview.
+    windowWidth: 1200,
+    windowHeight: 1600,
+    onclone: async (clonedDocument, clonedElement) => {
+      // Inline the compiled stylesheet: mobile browsers can capture the clone
+      // before its external stylesheet has loaded, producing unstyled PDFs.
+      const style = clonedDocument.createElement('style');
+      style.textContent = pdfStyles;
+      clonedDocument.head.appendChild(style);
+      clonedDocument.body.classList.remove('theme-frosted-dark');
+      clonedDocument.body.classList.add('pdf-export-active');
+      clonedElement.style.setProperty('width', '210mm', 'important');
+      clonedElement.style.setProperty('max-width', '210mm', 'important');
+      clonedElement.style.setProperty('margin', '0', 'important');
+      await waitForPdfAssets(clonedElement);
     }
-    return blob;
-  } finally {
-    document.body.classList.remove('pdf-export-active');
+  });
+
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+  const [marginTop, marginRight, marginBottom, marginLeft] = margin;
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const printableWidth = pageWidth - marginLeft - marginRight;
+  const printableHeight = pageHeight - marginTop - marginBottom;
+  const widthScale = printableWidth / canvas.width;
+  const heightScale = printableHeight / canvas.height;
+  const pdfScale = Math.min(widthScale, heightScale);
+  const imageWidth = canvas.width * pdfScale;
+  const imageHeight = canvas.height * pdfScale;
+  const imageX = marginLeft + (printableWidth - imageWidth) / 2;
+  const imageY = marginTop + (printableHeight - imageHeight) / 2;
+  const imageData = canvas.toDataURL('image/png');
+
+  pdf.addImage(
+    imageData,
+    'PNG',
+    imageX,
+    imageY,
+    imageWidth,
+    imageHeight,
+    undefined,
+    'MEDIUM'
+  );
+
+  const blob = pdf.output('blob');
+  if (!(blob instanceof Blob) || blob.size === 0) {
+    throw new Error('The generated PDF was empty. Please try again.');
   }
+  return blob;
 };
 
 export const downloadPdf = async (options: PdfOptions) => {
