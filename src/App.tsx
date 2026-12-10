@@ -531,7 +531,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
             {currentView !== 'CreateInvoice' && currentView !== 'CreateQuotation' && (
               <button 
                 onClick={currentView === 'Quotations' ? handleCreateQuotationClick : handleCreateInvoiceClick}
-                className="bg-primary text-white font-sans font-semibold text-sm px-4 py-2.5 rounded-lg hover:opacity-90 transition-all flex items-center gap-1.5"
+                className="workspace-create-button bg-primary text-white font-sans font-semibold text-sm px-4 py-2.5 rounded-lg hover:opacity-90 transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" /> {currentView === 'Quotations' ? 'New Quotation' : 'New Invoice'}
               </button>

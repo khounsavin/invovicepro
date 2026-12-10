@@ -1145,3 +1145,57 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
 
 .cloud-sync-notice { width: min(26rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); }
 @media print { .cloud-sync-notice { display: none !important; } }
+/* Phone layouts: keep workspace controls and documents within the viewport. */
+@media screen and (max-width: 767px) {
+  body:not(.pdf-export-active) .workspace-topbar > div:first-child { min-width: 0; gap: 10px; }
+  body:not(.pdf-export-active) .workspace-breadcrumb { min-width: 0; gap: 8px; }
+  body:not(.pdf-export-active) .workspace-breadcrumb > div:first-child { flex-shrink: 0; }
+  body:not(.pdf-export-active) .workspace-topbar .workspace-create-button { display: none; }
+  body:not(.pdf-export-active) .page-view { min-width: 0; }
+  body:not(.pdf-export-active) .page-view :is(input, select, textarea) { font-size: 16px; max-width: 100%; }
+  body:not(.pdf-export-active) .quotations-view { gap: 16px; }
+  .quotations-view > div:first-child > button { justify-content: center; min-height: 44px; }
+  .quotation-summary { gap: 0; padding: 4px 12px; }
+  .quotation-summary > div { padding: 12px 0; border-right: 0; }
+  .quotation-summary > div + div { border-top: 1px solid var(--outline-variant); }
+  .quotation-filters { gap: 6px; }
+  .quotation-filters > svg { display: none; }
+  .quotation-filters button { flex: 1 0 28%; min-height: 40px; padding-inline: 8px; }
+  .quotations-view .data-table-card { min-height: 0; }
+  .quotations-view .quotation-table { display: block; min-width: 0; }
+  .quotation-table thead { display: none; }
+  .quotation-table tbody { display: block; }
+  .quotation-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 16px; position: relative; }
+  .page-view .quotation-table tbody td { display: block; padding: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+  .quotation-table td:first-child { padding-right: 40px !important; grid-column: 1 / -1; }
+  .quotation-table td:nth-child(2) { grid-column: 1 / -1; }
+  .quotation-table td:nth-child(2) .rounded-full { flex-shrink: 0; }
+  .quotation-table td[data-label] { font-size: 11px; }
+  .quotation-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; color: var(--secondary); margin-bottom: 3px; }
+  .quotation-table td:nth-child(5) { align-self: center; }
+  .quotation-table td:nth-child(6) { justify-self: end; }
+  .quotation-table td:last-child { position: absolute; right: 8px; top: 6px; }
+  .quotation-table td:last-child button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:first-child { align-items: flex-start; gap: 10px; }
+  body:not(.pdf-export-active) .document-editor > div:first-child h2 { font-size: 20px; overflow-wrap: anywhere; }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:first-child > button { flex-shrink: 0; }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:first-child > div { min-width: 0; }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:first-child > div > div { flex-wrap: wrap; }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:not(.pdf-export-active) .document-editor > div:first-child > div:last-child :is(button, label) { min-width: 0; min-height: 44px; padding: 10px 8px; justify-content: center; font-size: 11px; }
+  body:not(.pdf-export-active) .document-editor > .bg-white:not(.invoice-print-card) { padding: 16px; }
+  body:not(.pdf-export-active) .document-editor section > .overflow-x-auto > table { min-width: 560px; }
+  body:not(.pdf-export-active) .invoice-print-card { width: 100%; max-width: 100% !important; min-height: 0; aspect-ratio: auto; padding: 16px !important; }
+  body:not(.pdf-export-active) .invoice-print-card > div:first-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  body:not(.pdf-export-active) .invoice-print-card > div:first-child > div:first-child { max-width: 100%; }
+  body:not(.pdf-export-active) .invoice-print-card > div:first-child > div:first-child > div { width: 56px; height: 56px; }
+  body:not(.pdf-export-active) .invoice-print-card > div:first-child > div:first-child p { font-size: 11px; white-space: normal; }
+  body:not(.pdf-export-active) .invoice-print-card h1 { font-size: 24px; overflow-wrap: anywhere; }
+  body:not(.pdf-export-active) .invoice-print-card > div:first-child > div:last-child { grid-column: 1 / -1; }
+  body:not(.pdf-export-active) .invoice-print-card :is(th, td) { padding: 8px 4px; font-size: 10px; }
+  body:not(.pdf-export-active) .invoice-print-card :is(th, td):first-child { width: 40%; }
+  body:not(.pdf-export-active) .invoice-print-card :is(th, td):nth-child(2) { width: 10%; }
+  body:not(.pdf-export-active) .invoice-print-card :is(th, td):nth-child(n + 3) { width: 25%; white-space: normal; }
+  body:not(.pdf-export-active) .invoice-print-card td .text-sm { font-size: 10px; }
+  body:not(.pdf-export-active) .invoice-print-card .invoice-totals-card { padding: 16px; }
+}

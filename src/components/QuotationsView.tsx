@@ -139,7 +139,7 @@ export default function QuotationsView({
   const activeQuotation = activeDropdown ? filteredQuotations.find(quotation => quotation.id === activeDropdown) : null;
 
   return (
-    <div className="page-view space-y-lg animate-fade-in">
+    <div className="page-view quotations-view space-y-lg animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>
           <h2 className="font-display text-headline-lg font-bold text-primary">Quotations</h2>
@@ -176,7 +176,7 @@ export default function QuotationsView({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-md bg-surface-container-lowest p-md rounded-2xl border border-outline-variant shadow-sm mb-lg">
+          <div className="quotation-summary grid grid-cols-1 md:grid-cols-3 gap-md bg-surface-container-lowest p-md rounded-2xl border border-outline-variant shadow-sm mb-lg">
             <div className="p-4 flex items-center gap-md border-r border-outline-variant last:border-0">
               <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
                 <FileCheck2 className="w-5 h-5" />
@@ -218,7 +218,7 @@ export default function QuotationsView({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:ml-auto">
+            <div className="quotation-filters flex flex-wrap items-center gap-2 w-full md:w-auto md:ml-auto">
               <Filter className="w-4 h-4 text-secondary ml-1" />
               {(['ALL', 'DRAFT', 'SENT', 'ACCEPTED', 'DECLINED', 'EXPIRED'] as const).map(status => (
                 <button
@@ -257,7 +257,7 @@ export default function QuotationsView({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="quotation-table w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-surface-container-low text-on-surface-variant font-sans font-semibold text-xs uppercase tracking-wider border-b border-outline-variant">
                       <th className="px-lg py-3.5">Quotation ID</th>
@@ -282,7 +282,7 @@ export default function QuotationsView({
                           onClick={() => onViewQuotation(quotation)}
                           className="hover:bg-surface-container-low/40 transition-colors cursor-pointer group"
                         >
-                          <td className="px-lg py-3.5 font-mono text-primary font-bold text-sm">{quotation.id}</td>
+                          <td className="px-lg py-3.5 font-mono text-primary font-bold text-sm"><button className="text-left break-words hover:underline" onClick={(event) => { event.stopPropagation(); onViewQuotation(quotation); }}>{quotation.id}</button></td>
                           <td className="px-lg py-3.5">
                             <div className="flex items-center gap-3">
                               <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${avatarGradient.classes} ${avatarGradient.text} flex items-center justify-center font-bold text-[11px] shadow-sm`}>
@@ -294,10 +294,10 @@ export default function QuotationsView({
                               </div>
                             </div>
                           </td>
-                          <td className="px-lg py-3.5 text-body-sm text-secondary font-sans font-medium">
+                          <td data-label="Quote date" className="px-lg py-3.5 text-body-sm text-secondary font-sans font-medium">
                             {formatDisplayDate(quotation.quoteDate)}
                           </td>
-                          <td className="px-lg py-3.5 text-body-sm text-secondary font-sans font-medium">
+                          <td data-label="Valid until" className="px-lg py-3.5 text-body-sm text-secondary font-sans font-medium">
                             {formatDisplayDate(quotation.validUntil)}
                           </td>
                           <td className="px-lg py-3.5 font-mono text-on-surface font-bold text-sm">{formatMoney(quotation.amount)}</td>
@@ -309,6 +309,7 @@ export default function QuotationsView({
                           <td className="px-lg py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
                             <div className="relative inline-block text-left">
                               <button
+                                aria-label={`Actions for ${quotation.id}`}
                                 onClick={(e) => toggleDropdown(quotation.id, e)}
                                 className="p-1.5 text-outline hover:text-primary hover:bg-surface-container rounded-lg transition-all"
                               >
