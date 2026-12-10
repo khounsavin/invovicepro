@@ -27,6 +27,7 @@ function CloudWorkspace() {
   const [sync, setSync] = useState<WorkspaceSync | null>(null);
   const [syncState, setSyncState] = useState<SyncState>({ status: 'saved', message: '', conflict: false });
   const [workspaceKey, setWorkspaceKey] = useState(0);
+  const [remoteUpdate, setRemoteUpdate] = useState(false);
   const [pendingConflict, setPendingConflict] = useState<{ pending: WorkspaceData; latest: Row } | null>(null);
   const pendingKey = session ? `invoice_pro_cloud_pending_${session.user.id}` : '';
   const refreshAuth = async () => {
@@ -61,7 +62,7 @@ function CloudWorkspace() {
   }, []);
   const install = (row: Row) => {
     const next = new WorkspaceSync(row.data, row.revision, saveCloudWorkspace);
-    activateWorkspace(next); setSync(next); setWorkspaceKey(key => key + 1); setLoaded(true); setError('');
+    activateWorkspace(next); setSync(next); setWorkspaceKey(key => key + 1); setLoaded(true); setError(''); setRemoteUpdate(false);
     return next;
   };
   useEffect(() => {
@@ -101,14 +102,33 @@ function CloudWorkspace() {
     const canRefresh = () => !/^\/(settings|invoices\/|quotations\/)/.test(location.pathname)
       && !document.querySelector('.workspace-shell form')
       && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '');
-    const timer = setInterval(async () => {
-      if (polling || sync.dirty || document.hidden || sync.getState().status === 'error' || !canRefresh()) return;
+    const checkRemote = async () => {
+      if (polling || sync.dirty || document.hidden || sync.getState().status === 'error') return;
       polling = true;
-      try { const row = await fetchWorkspace(); if (!cancelled && row && row.revision !== sync.revision && !sync.dirty && canRefresh()) install(row); }
-      catch { /* Keep the loaded workspace available; writes report their own errors. */ }
+      try {
+        const row = await fetchWorkspace();
+        if (!cancelled && row && row.revision !== sync.revision && !sync.dirty) {
+          if (canRefresh()) install(row);
+          else setRemoteUpdate(true);
+        }
+      } catch { /* Save errors are reported separately; retain the loaded workspace. */ }
       finally { polling = false; }
-    }, 15000);
-    return () => { cancelled = true; unsubscribe(); clearInterval(timer); sync.dispose(); window.removeEventListener('beforeunload', beforeUnload); };
+    };
+    const onReturn = () => { if (!document.hidden) void checkRemote(); };
+    const onNavigate = () => { setTimeout(() => { if (!cancelled) void checkRemote(); }, 0); };
+    const timer = setInterval(() => { void checkRemote(); }, 3000);
+    window.addEventListener('focus', onReturn);
+    window.addEventListener('popstate', onNavigate);
+    window.addEventListener('invoice-pro:navigation', onNavigate);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      cancelled = true; unsubscribe(); clearInterval(timer); sync.dispose();
+      window.removeEventListener('beforeunload', beforeUnload);
+      window.removeEventListener('focus', onReturn);
+      window.removeEventListener('popstate', onNavigate);
+      window.removeEventListener('invoice-pro:navigation', onNavigate);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
   }, [sync, pendingKey]);
   const signOut = async () => {
     try { await sync?.flush(); const { error } = await supabase!.auth.signOut(); if (error) throw error; }
@@ -135,6 +155,15 @@ function CloudWorkspace() {
     {syncState.status !== 'saved' && <div role={syncState.status === 'error' ? 'alert' : 'status'} className="cloud-sync-notice fixed bottom-4 right-4 z-[80] rounded-xl border border-outline-variant bg-surface p-4 shadow-lg text-xs">
       <p className={syncState.status === 'error' ? 'text-error' : 'text-secondary'}>{syncState.status === 'saving' ? 'Saving to cloud…' : syncState.message}</p>
       {syncState.status === 'error' && <div className="mt-3 flex flex-wrap gap-3"><button onClick={() => downloadWorkspace(sync.snapshot())} className="text-primary font-semibold">Download Pending Backup</button>{!syncState.conflict && <button onClick={() => { void sync.retry().catch(() => {}); }} className="text-primary font-semibold">Retry Save</button>}<button onClick={() => location.reload()} className="text-primary font-semibold">Reload</button></div>}
+    </div>}
+    {remoteUpdate && syncState.status === 'saved' && <div role="status" className="cloud-sync-notice fixed bottom-4 right-4 z-[80] rounded-xl border border-outline-variant bg-surface p-4 shadow-lg text-xs">
+      <p className="font-semibold text-on-surface">Newer cloud data is available.</p>
+      <p className="mt-1 text-secondary">Save any current edits before loading the latest version.</p>
+      <button className="mt-3 font-semibold text-primary" onClick={async () => {
+        if (sync.dirty) return;
+        try { const row = await fetchWorkspace(); if (row && !sync.dirty) install(row); }
+        catch (error) { setError(error instanceof Error ? error.message : 'Unable to refresh cloud data.'); }
+      }}>Load Latest Data</button>
     </div>}
     {error && <Notice message={error} onRetry={() => setError('')} />}
   </>;

@@ -62,6 +62,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     setRoute(readRoute(path));
     setMobileMenuOpen(false);
+    window.dispatchEvent(new Event('invoice-pro:navigation'));
   };
   const setCurrentView = (view: ViewType) => navigate(pagePath(view));
   useEffect(() => {

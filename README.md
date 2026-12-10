@@ -32,7 +32,7 @@ Local passwords, local recovery codes and local authenticator secrets are not mi
 
 ## Saving and synchronization
 
-Cloud changes are grouped and saved atomically. List/dashboard pages check for remote changes about every 15 seconds; editors and Settings wait for explicit navigation or reload to protect unsaved work. Reload a document to see changes made in another browser.
+Cloud changes are grouped and saved atomically. List/dashboard pages check for remote changes about every 3 seconds and refresh when you return to the tab or navigate. Editors, open forms and Settings show a cloud-update notice instead of discarding unsaved work; save any edits and use **Load Latest Data** to refresh them.
 
 Every save includes its previously loaded revision. If another browser already updated the workspace, the stale save is rejected. Download the pending backup and reload the latest data before reconciling those edits. Network failures show **Retry Save**; the browser keeps an account-specific pending snapshot for recovery. Signing out waits for pending saves. Download backups regularly, especially before changing deployment URLs or devices.
 
