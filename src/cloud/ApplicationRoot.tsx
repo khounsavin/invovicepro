@@ -151,7 +151,7 @@ function CloudWorkspace() {
     if (currentSession?.user.id === owner) install({ data, revision });
   }} />;
   return <>
-    <div key={workspaceKey}><App cloud onCloudSignOut={() => { void signOut(); }} /></div>
+    <div key={workspaceKey}><App cloud loginEmail={session.user.email} onCloudSignOut={() => { void signOut(); }} /></div>
     {syncState.status !== 'saved' && <div role={syncState.status === 'error' ? 'alert' : 'status'} className="cloud-sync-notice fixed bottom-4 right-4 z-[80] rounded-xl border border-outline-variant bg-surface p-4 shadow-lg text-xs">
       <p className={syncState.status === 'error' ? 'text-error' : 'text-secondary'}>{syncState.status === 'saving' ? 'Saving to cloud…' : syncState.message}</p>
       {syncState.status === 'error' && <div className="mt-3 flex flex-wrap gap-3"><button onClick={() => downloadWorkspace(sync.snapshot())} className="text-primary font-semibold">Download Pending Backup</button>{!syncState.conflict && <button onClick={() => { void sync.retry().catch(() => {}); }} className="text-primary font-semibold">Retry Save</button>}<button onClick={() => location.reload()} className="text-primary font-semibold">Reload</button></div>}

@@ -49,7 +49,7 @@ import { changeAdminPassword, hasAdminCredentials, hasAuthenticatedSession, logo
 
 
 
-export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean; onCloudSignOut?: () => void }) {
+export default function App({ cloud = false, loginEmail, onCloudSignOut }: { cloud?: boolean; loginEmail?: string; onCloudSignOut?: () => void }) {
   const [authenticated, setAuthenticated] = useState(cloud || hasAuthenticatedSession());
   const needsSetup = !cloud && !hasAdminCredentials();
   const handleSignOut = () => {
@@ -417,8 +417,8 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
     { name: 'Reports' as ViewType, label: 'Reports', icon: <BarChart3 className="w-4 h-4" /> },
     { name: 'Settings' as ViewType, label: 'Settings', icon: <Settings className="w-4 h-4" /> },
   ];
-  const adminDisplayName = settings.adminDisplayName || 'Alex Peterson';
-  const adminInitials = adminDisplayName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'AD';
+  const adminDisplayName = loginEmail || settings.adminDisplayName || 'Administrator';
+  const adminInitials = adminDisplayName.split('@')[0].split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'AD';
 
   return (
     <div className="workspace-shell min-h-screen bg-surface-container-low flex text-on-surface font-sans antialiased selection:bg-primary/10 selection:text-primary">
@@ -471,7 +471,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
             {adminInitials}
           </div>
           <div className="min-w-0 flex-1">
-            <span className="block font-bold text-xs text-on-surface truncate">{adminDisplayName}</span>
+            <span title={adminDisplayName} className="block font-bold text-xs text-on-surface truncate">{adminDisplayName}</span>
             <span className="block text-[10px] text-secondary truncate">{settings.adminRole || 'Workspace Admin'}</span>
           </div>
           <button onClick={handleSignOut} title="Sign out" className="p-2 rounded-lg text-secondary hover:text-error hover:bg-error/10"><LogOut className="w-4 h-4" /></button>
@@ -722,7 +722,7 @@ export default function App({ cloud = false, onCloudSignOut }: { cloud?: boolean
                   {adminInitials}
                 </div>
                 <div>
-                  <span className="block font-bold text-xs text-on-surface">{adminDisplayName}</span>
+                  <span title={adminDisplayName} className="block font-bold text-xs text-on-surface break-all">{adminDisplayName}</span>
                   <span className="block text-[10px] text-secondary">{settings.adminRole || 'Workspace Admin'}</span>
                 </div>
               </div>
