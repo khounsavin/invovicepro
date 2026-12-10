@@ -283,7 +283,7 @@ export default function ProductsView({
   const catalogHighlights = [...products].sort((a, b) => b.unitPrice - a.unitPrice).slice(0, 2);
 
   return (
-    <div className="page-view space-y-lg animate-fade-in font-sans">
+    <div className="page-view catalog-view space-y-lg animate-fade-in font-sans">
       {/* Top Title and Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
         <div>
@@ -325,7 +325,7 @@ export default function ProductsView({
           {/* Left Column: Products List Table */}
           <div className="col-span-12 lg:col-span-9 space-y-lg">
             {/* Filters Bar */}
-            <div className="bg-white rounded-xl border border-outline-variant p-md flex flex-wrap items-center gap-md shadow-sm">
+            <div className="catalog-filters bg-white rounded-xl border border-outline-variant p-md flex flex-wrap items-center gap-md shadow-sm">
               <div className="flex-1 min-w-[240px] flex items-center gap-2 border border-outline-variant rounded-lg px-3 py-1.5 bg-surface-container-lowest">
                 <Filter className="w-4 h-4 text-on-surface-variant" />
                 <select 
@@ -417,7 +417,7 @@ export default function ProductsView({
                               </div>
                             </div>
                           </td>
-                          <td className="px-lg py-3.5 font-mono text-on-surface-variant text-sm">
+                          <td data-label="SKU" className="px-lg py-3.5 font-mono text-on-surface-variant text-sm">
                             {p.sku}
                           </td>
                           <td className="px-lg py-3.5">
@@ -425,10 +425,10 @@ export default function ProductsView({
                               {p.category}
                             </span>
                           </td>
-                          <td className="px-lg py-3.5 font-bold font-mono text-on-surface text-sm">
+                          <td data-label="Unit price" className="px-lg py-3.5 font-bold font-mono text-on-surface text-sm">
                             {formatMoney(p.unitPrice)}
                           </td>
-                          <td className="px-lg py-3.5 font-mono text-on-surface text-sm">
+                          <td data-label="Stock" className="px-lg py-3.5 font-mono text-on-surface text-sm">
                             <span className="font-bold">{p.stockQuantity}</span>
                             <span className="text-[10px] text-secondary block">Alert at {p.lowStockThreshold}</span>
                           </td>
@@ -449,6 +449,7 @@ export default function ProductsView({
                           <td className="px-lg py-3.5 text-right">
                             <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                               <button
+                                aria-label={`Edit ${p.name}`}
                                 onClick={() => openEditProductForm(p)}
                                 className="p-1.5 text-outline hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
                                 title="Edit Product"
@@ -456,6 +457,7 @@ export default function ProductsView({
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
                               <button 
+                                aria-label={`Delete ${p.name}`}
                                 onClick={() => onDeleteProduct(p.id)}
                                 className="p-1.5 text-outline hover:text-error hover:bg-error-container/20 rounded-lg transition-all"
                                 title="Delete Product"
