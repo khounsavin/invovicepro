@@ -1227,3 +1227,7 @@ body.pdf-export-active .invoice-print-card--compact img[alt="Payment QR code"] {
   .catalog-view .data-table-card > div:last-child:not(.overflow-x-auto) { gap: 8px; flex-wrap: wrap; padding: 12px 16px; }
   .catalog-view .data-table-card > div:last-child button { min-width: 36px; min-height: 36px; }
 }
+
+@media screen and (max-width: 767px) {
+  body:not(.pdf-export-active) .invoice-print-card > .quotation-document-header > div:last-child { grid-column: auto; }
+}

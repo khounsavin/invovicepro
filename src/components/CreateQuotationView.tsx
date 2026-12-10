@@ -399,7 +399,7 @@ export default function CreateQuotationView({
 
       {previewMode ? (
         <div id="quotation-print-area" className={`invoice-print-card ${lineItems.length > 5 ? 'invoice-print-card--compact' : ''} bg-white rounded-xl border border-outline-variant shadow-md p-12 max-w-4xl mx-auto space-y-xl animate-fade-in`}>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-lg border-b border-outline-variant pb-lg items-start">
+          <div className="quotation-document-header grid grid-cols-1 md:grid-cols-2 gap-lg border-b border-outline-variant pb-lg items-start">
             <div className="flex w-fit flex-col items-center gap-2 text-center">
               <div className="w-20 h-20 flex items-center justify-center">
                 {settings.logoUrl ? (
@@ -420,12 +420,9 @@ export default function CreateQuotationView({
               </p>
             </div>
 
-            <div className="text-left md:text-center">
-              <h1 className="font-display text-4xl font-extrabold text-primary tracking-tight">Quotation</h1>
-            </div>
-
-            <div className="text-left md:text-right space-y-1">
+            <div className="text-right space-y-1">
               <p className="font-mono font-bold text-primary">{quotationNumber}</p>
+              <h1 className="font-display text-4xl font-extrabold text-primary tracking-tight">Quotation</h1>
               <p className="text-xs text-secondary">
                 Quote Date: <span className="font-semibold text-on-surface">{formatDisplayDate(quoteDate)}</span>
               </p>
